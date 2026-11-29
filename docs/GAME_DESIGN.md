@@ -6,8 +6,9 @@ slice, with notes on where each system grows. The original brief is
 [`ASSESSMENT.md`](ASSESSMENT.md).
 
 **Status:** approved with refinements on 2026-11-29 (decision log in `ASSESSMENT.md`, section
-7). The look is stop-motion and the camera is decided (see `ART_DIRECTION.md`); the first
-screen and app icon are being chosen. Names of people and places are
+7). The art direction is locked (see `ART_DIRECTION.md`). **What is built so far is only the first
+playable slice** (the cell, the corridor, thirteen things to do, three times of day); see
+`ROADMAP.md`. Everything else in this document is design, not software. Names of people and places are
 placeholders; the working title is **offender**, in lower case.
 
 ---

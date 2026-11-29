@@ -27,7 +27,9 @@ Do not assume a system exists because a document describes it.
 | `docs/ROADMAP.md` | Phases, their order, and what the owner checks at the end of each. |
 | `docs/ART_DIRECTION.md` | The approved look as rules: stop-motion, materials, Norman, light, camera, the three visual languages, performance. |
 | `docs/VISUAL_EXPLORATION.md` | The record of the eight looks and four camera distances that were considered. |
-| `tools/look-study/` | The rig that rendered the exploration. Not part of the game. |
+| `art-direction/` | The chosen frame (`target/`), the direction as data (`direction.json`) and the shot list (`shots.json`). |
+| `tools/look-study/` | The rig that rendered the art direction studies. Not part of the game. |
+| `public/look/` | The art direction pages, served at `/look/`. Not part of the game. |
 
 ## Design rules that do not bend
 
@@ -80,6 +82,11 @@ was asked for in passing; raise it instead of building it.
   ships with a migration and a fixture test of the previous version. A save is never
   silently dropped. Imported saves are untrusted input and are validated.
 - **Dependencies:** `three` at runtime and nothing else without a stated reason.
+- **One material, merged meshes.** Everything is drawn by `handmade()` in
+  `src/world/handmade.ts`; shapes are added through `Builder`, which bakes colour and material
+  kind into vertices and merges each part into one mesh. Do not add per-object materials or
+  texture files for the set; add a slot to `PALETTE` and a kind if a new surface is needed.
+- **Sound is synthesised** in `src/audio/audio.ts`. No audio files without a stated reason.
 - **Budgets are in `docs/ARCHITECTURE.md`** and apply to every scene. iPhone Safari is the
   reference device: one-thumb portrait play, 44 pt targets, safe areas, audio only after a
   tap, pixel ratio capped at 2.
@@ -92,6 +99,18 @@ was asked for in passing; raise it instead of building it.
 - **Stop-motion is an aesthetic, not a frame rate.** Input and camera are never stepped or
   delayed. Mobile browser performance comes first: bake what can be baked, and keep lens
   effects for moments that are not movement.
+
+## Commands
+
+```
+npm run dev      local server
+npm test         the rules (Vitest)
+npm run build    type-check, then build to dist/
+npm run e2e      play the built game in Chromium at phone and desktop sizes (screenshots in e2e/out/)
+```
+
+`window.__game` is a small hook the game exposes for the end-to-end script (state, mode, shot,
+body, place in reach, `teleport`, `act`). Keep it read-mostly and keep it working.
 
 ## How work ships
 
@@ -107,8 +126,9 @@ was asked for in passing; raise it instead of building it.
 4. After merge, give the owner the live URL. The owner reviews by playing the live build.
    Approved for the product: anonymous, cookieless visit counts, and a subtle "by HaveAnApp"
    credit linking to https://haveanapp.com.
-5. No gameplay is implemented until the owner has approved the first screen and app icon
-   (the last open piece of the visual direction).
+5. Depth before breadth. The owner asked for "a small, exceptionally convincing playable
+   space", not a wide prototype. Do not start progression systems, NPC schedules, escape
+   mechanics or new environments until the owner has played the current phase and said so.
 6. Passing checks do not mean the game is fun. Pass the playtest questions in
    `docs/VERTICAL_SLICE.md` to the owner and wait for the answers before building on top.
 7. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed

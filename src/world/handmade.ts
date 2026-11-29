@@ -1,0 +1,210 @@
+// Handmade surfaces, for a phone.
+// One lit material draws everything. Each vertex carries its colour and what it is made of; the shader
+// adds what a hand would: an uneven pressed surface, colour that is never flat, wear where shoulders
+// and shoes have been. All of it comes from one small tiling noise texture, looked up by position in
+// the world, so nothing needs unwrapping and the whole set is a handful of draw calls.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const PALETTE: Record<string, string> = {
+  wallLo: '#8ea68f', wallTrim: '#6f8a76', wallHi: '#e7dcc2', ceiling: '#d9d2bf', floor: '#b3ada1', corrFloor: '#98958c', line: '#d9b54a',
+  dark: '#3c4743', bars: '#4f5e59', barsPlate: '#3f4c48', sill: '#c9c2b2', fixture: '#cfd3cb',
+  steel: '#8f9b9b', mattress: '#e3dccb', blanket: '#6d8cab', blanketStripe: '#e9e1cf', blanket2: '#a45c4a', pillow: '#f2ecde',
+  wood: '#b07c4f', woodDark: '#7a5236', cork: '#c2935e', string: '#c8402f', paper: '#efe8d6', ink: '#2c2a2c', plate: '#f1ece0', pastry: '#b9783f', icing: '#f6efe1', paperBag: '#c9a36b',
+  book1: '#b5523b', book2: '#d2a23f', book3: '#3f7f7a', book4: '#5c6f9c', bookFreedom: '#c8402f', glass: '#cfe6ea', radio: '#c96f4a', radioDial: '#efe8d6',
+  posterSky: '#f2c96d', posterSun: '#e4573d', posterHill: '#4f8a78', posterBand: '#2f5d5c',
+  card1: '#7fb7c9', card2: '#f0a35e', card3: '#9bc48b', card4: '#e98b8b', chess: '#d8cfba', tape: '#e9dfbf', scratch: '#6f8272',
+  pot: '#c4683f', soil: '#4a3a2e', leaf: '#5f9d57', leafDark: '#3f7343', mug: '#f0ead9', mugBand: '#6d8cab', tea: '#9a5b34',
+  lampBody: '#3f6f77', lampShade: '#e6b84f', paperShade: '#f0dcae', mirror: '#bcd3d6',
+  rug: '#c4573d', rugStripe: '#edd9b2', slipper: '#9a3f3a', shoe: '#3a3533',
+  nSkin: '#dcab8b', nNose: '#d39a7c', nHair: '#57402f', cardigan: '#ad8a4a', cardiganTrim: '#8e6f37', uniform: '#93a9bd', uniform2: '#6f8aa3', eye: '#26221f', mouth: '#8a4b3c', wire: '#2f2c2b',
+  wSkin: '#c99672', wHair: '#f1eee6', dSkin: '#e0b494', dHair: '#5b4636', guard: '#34455e', guard2: '#2b3950', guardShirt: '#c9d3dc',
+};
+
+const KIND = { clay: 0, fabric: 1, wood: 2, paint: 3, concrete: 4, metal: 5, ceramic: 6, paper: 7 } as const;
+type Kind = keyof typeof KIND;
+const BY_KIND: Record<Exclude<Kind, 'clay'>, string[]> = {
+  fabric: ['blanket', 'blanketStripe', 'blanket2', 'pillow', 'mattress', 'cardigan', 'cardiganTrim', 'uniform', 'uniform2', 'rug', 'rugStripe', 'slipper', 'guard', 'guard2', 'guardShirt', 'paperShade', 'lampShade'],
+  wood: ['wood', 'woodDark', 'cork', 'chess'],
+  paint: ['wallLo', 'wallHi', 'wallTrim', 'ceiling', 'dark'],
+  concrete: ['floor', 'corrFloor', 'sill'],
+  metal: ['bars', 'barsPlate', 'steel', 'lampBody', 'fixture', 'wire'],
+  ceramic: ['mug', 'mugBand', 'plate', 'glass', 'mirror', 'pot', 'eye', 'tea'],
+  paper: ['paper', 'card1', 'card2', 'card3', 'card4', 'posterSky', 'posterSun', 'posterHill', 'posterBand', 'paperBag', 'tape', 'book1', 'book2', 'book3', 'book4', 'bookFreedom', 'line', 'scratch', 'ink', 'mouth', 'string'],
+};
+const kindOf = (slot: string): number => { for (const k in BY_KIND) if (BY_KIND[k as keyof typeof BY_KIND].includes(slot)) return KIND[k as Kind]; return KIND.clay; };
+/** Things that are drawn or machined keep their shape; everything else is slightly out of true. */
+const CRISP = new Set(['eye', 'mouth', 'wire', 'ink', 'string', 'line', 'scratch', 'tea']);
+
+// ------------------------------------------------------------------ noise, made once
+const hash3 = (x: number, y: number, z: number) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); };
+function noise3(x: number, y: number, z: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const s = (t: number) => t * t * (3 - 2 * t), xf = s(x - xi), yf = s(y - yi), zf = s(z - zi), L = (a: number, b: number, t: number) => a + (b - a) * t;
+  return L(L(L(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), xf), L(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), xf), yf),
+           L(L(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), xf), L(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), xf), yf), zf);
+}
+
+/** A tiling texture with three sizes of irregularity: lumps in red, marks in green, grain in blue. */
+function makeNoise(): THREE.DataTexture {
+  const N = 256, data = new Uint8Array(N * N * 4);
+  const tile = (x: number, y: number, period: number, seed: number) => {      // value noise that wraps at `period`
+    const xi = Math.floor(x), yi = Math.floor(y), s = (t: number) => t * t * (3 - 2 * t), xf = s(x - xi), yf = s(y - yi);
+    const h = (a: number, b: number) => hash3(((a % period) + period) % period, ((b % period) + period) % period, seed);
+    return (h(xi, yi) * (1 - xf) + h(xi + 1, yi) * xf) * (1 - yf) + (h(xi, yi + 1) * (1 - xf) + h(xi + 1, yi + 1) * xf) * yf;
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N, v = y / N, i = (y * N + x) * 4;
+    data[i] = 255 * (tile(u * 6, v * 6, 6, 1) * 0.6 + tile(u * 13, v * 13, 13, 2) * 0.4);
+    data[i + 1] = 255 * (tile(u * 28, v * 28, 28, 3) * 0.6 + tile(u * 57, v * 57, 57, 4) * 0.4);
+    data[i + 2] = 255 * (tile(u * 128, v * 128, 128, 5) * 0.55 + hash3(x, y, 6) * 0.45);
+    data[i + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+let noiseTex: THREE.DataTexture | null = null;
+
+const FRAG_HEAD = /* glsl */`
+uniform sampler2D uNoise; uniform float uFade;
+varying vec3 vWPos; varying vec3 vWN; varying float vKind;
+vec3 hmNoise;
+float hmB2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+float hmB4(vec2 a){ return hmB2(.5 * a) * .25 + hmB2(a); }
+`;
+
+/** The one material. Every instance shares a program; only `uFade` (for cut-away walls) differs. */
+export function handmade(): THREE.MeshStandardMaterial & { fade: { value: number } } {
+  noiseTex ??= makeNoise();
+  const fade = { value: 1 };
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }) as THREE.MeshStandardMaterial & { fade: { value: number } };
+  m.fade = fade;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uNoise = { value: noiseTex }; sh.uniforms.uFade = fade;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aKind; varying vec3 vWPos; varying vec3 vWN; varying float vKind;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal); vKind = aKind;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + FRAG_HEAD)
+      .replace('#include <clipping_planes_fragment>', /* glsl */`#include <clipping_planes_fragment>
+        if (uFade < .995 && hmB4(gl_FragCoord.xy) + .04 > uFade) discard;          // walls step aside as a screen of dots, with no sorting to pay for`)
+      .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+        {
+          float k = floor(vKind + .5);
+          bool stroked = k > 1.5 && k < 3.5;                                  // wood and paint run in one direction
+          vec3 q = vWPos * (stroked ? vec3(.55, 3.2, .55) : vec3(1.)) * 1.15;
+          vec3 w = pow(abs(vWN), vec3(4.)); w /= (w.x + w.y + w.z);
+          hmNoise = texture2D(uNoise, q.zy).rgb * w.x + texture2D(uNoise, q.xz).rgb * w.y + texture2D(uNoise, q.xy).rgb * w.z;
+          float fine = clamp(2.4 / length(vViewPosition), 0., 1.);
+          vec3 c = diffuseColor.rgb * (.90 + .20 * hmNoise.r);                // never one flat colour
+          if (k == 3.) {
+            float y = vWPos.y;
+            float where = .06 + .95 * smoothstep(.30, .0, y) + .42 * exp(-pow((y - 1.0) / .14, 2.));   // skirting height, and where shoulders rub
+            where *= .45 + .55 * sin(vWPos.x * 1.9 + vWPos.z * 2.6 + y * 1.3) * sin(vWPos.x * .7 - vWPos.z * 1.1 + 2.);   // in patches, never evenly
+            float chip = smoothstep(.77 - .22 * where, .79 - .22 * where, hmNoise.r * .6 + hmNoise.g * .4);
+            float pale = dot(c, vec3(.3, .6, .1));
+            c = mix(c, mix(c, vec3(.61, .55, .44), .7), chip * (1. - pale * .75));   // old plaster shows through, most on the dark paint
+            c *= 1. - .22 * smoothstep(.55, .0, y) * hmNoise.g;               // and the floor line is never clean
+          } else if (k == 2.) { c *= .82 + .34 * hmNoise.g; }
+          else if (k == 4.) { c *= (.90 + .20 * hmNoise.b * fine) * (1. - .16 * smoothstep(.58, .8, hmNoise.r)); }
+          else if (k == 5.) { c = mix(c, c * 1.5 + .04, smoothstep(.70, .78, hmNoise.g * .75 + hmNoise.b * .25) * .6); }
+          else if (k == 1.) { c *= .88 + .24 * hmNoise.b * fine; }
+          diffuseColor.rgb = c;
+        }`)
+      .replace('#include <roughnessmap_fragment>', /* glsl */`#include <roughnessmap_fragment>
+        { float k = floor(vKind + .5);
+          roughnessFactor = (k == 0. ? .80 : k == 1. ? 1. : k == 2. ? .68 : k == 3. ? .88 : k == 4. ? .95 : k == 5. ? .46 : k == 6. ? .24 : .94) + (hmNoise.r - .5) * .14; }`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = floor(vKind + .5) == 5. ? .5 : 0.;')
+      .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
+        {
+          float k = floor(vKind + .5), fine = clamp(2.4 / length(vViewPosition), 0., 1.);
+          float h = k == 0. ? hmNoise.r + hmNoise.g * .5 + hmNoise.b * .2 * fine                // thumbs
+                  : k == 1. ? hmNoise.g * .3 + hmNoise.b * .9 * fine                             // felt
+                  : k == 4. ? hmNoise.g * .5 + hmNoise.b * .6 * fine                             // poured
+                  : k == 6. ? hmNoise.r * .4 : k == 7. ? hmNoise.b * .3 * fine
+                  : hmNoise.g * .8 + hmNoise.b * .2 * fine;                                      // grain and brush
+          float amt = k == 0. ? .0042 : k == 1. ? .0024 : k == 2. ? .0018 : k == 3. ? .0015 : k == 4. ? .0022 : k == 5. ? .0010 : k == 6. ? .0006 : .0005;
+          vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition);
+          vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx);
+          float det = dot(dpdx, r1);
+          normal = normalize(abs(det) * normal - amt * sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+        }`)
+      .replace('#include <opaque_fragment>', /* glsl */`
+        { float k = floor(vKind + .5); float fuzz = k == 1. ? .42 : k == 0. ? .10 : .02;        // wool catches the light at its edge
+          outgoingLight += fuzz * pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6) * diffuseColor.rgb * .5; }
+        #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'handmade';
+  return m;
+}
+
+// ------------------------------------------------------------------ building things
+export interface Opt { rot?: [number, number, number]; scale?: [number, number, number]; part?: string; still?: boolean; r?: number; seg?: number; }
+
+/** Collects shapes, bakes colour and material kind into their vertices, and merges each part into one mesh. */
+export class Builder {
+  part = 'props';
+  private parts = new Map<string, THREE.BufferGeometry[]>();
+  constructor(private origin: [number, number, number] = [0, 0, 0], private amount = 0.007, private seed = 0) {}
+
+  add(geo: THREE.BufferGeometry, slot: string, x: number, y: number, z: number, o: Opt = {}): void {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot ?? [0, 0, 0]))), new THREE.Vector3(...(o.scale ?? [1, 1, 1])));
+    this.place(geo, slot, m, o);
+  }
+  place(geo: THREE.BufferGeometry, slot: string, m: THREE.Matrix4, o: Opt = {}): void {
+    const g = geo.index ? geo.toNonIndexed() : geo;                       // one form for everything, so parts can be merged
+    g.applyMatrix4(m);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    if (!o.still && !CRISP.has(slot)) {
+      g.computeBoundingBox();
+      const size = g.boundingBox!.getSize(new THREE.Vector3()), amp = Math.min(this.amount, Math.max(size.x, size.y, size.z) * 0.035), s = this.seed;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);            // moved by where it is, so vertices that meet still meet
+        pos.setXYZ(i,
+          px + ((noise3(px * 9 + s, py * 9, pz * 9) - 0.5) * 2 + (noise3(px * 31 + 7, py * 31, pz * 31 + s) - 0.5) * 0.5) * amp,
+          py + ((noise3(px * 9 + 40, py * 9 + 3 + s, pz * 9) - 0.5) * 2 + (noise3(px * 31, py * 31 + 9, pz * 31) - 0.5) * 0.5) * amp,
+          pz + ((noise3(px * 9 + 11, py * 9, pz * 9 + 60 + s) - 0.5) * 2 + (noise3(px * 31, py * 31, pz * 31 + 5) - 0.5) * 0.5) * amp);
+      }
+    }
+    const [ox, oy, oz] = this.origin;
+    if (ox || oy || oz) g.translate(-ox, -oy, -oz);
+    const hex = PALETTE[slot];
+    if (!hex) throw new Error(`no colour for ${slot}`);
+    const c = new THREE.Color(hex), n = pos.count, col = new Float32Array(n * 3), kind = new Float32Array(n).fill(kindOf(slot));
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+    g.deleteAttribute('uv');
+    const key = o.part ?? this.part;
+    if (!this.parts.has(key)) this.parts.set(key, []);
+    this.parts.get(key)!.push(g);
+  }
+  box(w: number, h: number, d: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void {
+    const r = o.r ?? 0.02;
+    this.add(r <= 0 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 3, Math.min(r, 0.49 * Math.min(w, h, d))), slot, x, y, z, o);
+  }
+  cyl(rt: number, rb: number, h: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.CylinderGeometry(rt, rb, h, o.seg ?? 18), slot, x, y, z, o); }
+  ball(r: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.SphereGeometry(r, o.seg ?? 20, Math.round((o.seg ?? 20) * 0.7)), slot, x, y, z, o); }
+  limb(a: [number, number, number], b: [number, number, number], r: number, slot: string, o: Opt = {}): void {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), len = d.length();
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    this.place(new THREE.CapsuleGeometry(r, len, 5, 12), slot, new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), o);
+  }
+  /** One mesh per part. `into` receives them; the returned map lets walls be faded and doors be moved. */
+  build(into: THREE.Object3D, shadows = true): Map<string, THREE.Mesh<THREE.BufferGeometry, ReturnType<typeof handmade>>> {
+    const out = new Map<string, THREE.Mesh<THREE.BufferGeometry, ReturnType<typeof handmade>>>();
+    for (const [key, list] of this.parts) {
+      const merged = mergeGeometries(list, false);
+      for (const g of list) g.dispose();
+      const mesh = new THREE.Mesh(merged, handmade());
+      mesh.name = key; mesh.castShadow = shadows; mesh.receiveShadow = true;
+      into.add(mesh); out.set(key, mesh);
+    }
+    this.parts.clear();
+    return out;
+  }
+}

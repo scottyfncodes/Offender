@@ -1,0 +1,33 @@
+{
+ "style": "low-poly-3d",
+ "look_name": "Low-Poly 3D",
+ "style_how": "picked",
+ "liked_in_others": "Owner: C with the face. Lock the Booking Photo direction and Norman's face icon. Carry forward Postcard's environmental warmth and Lights Out's nighttime atmosphere into the playable world. Keep the Sketchbook and Block Print companion languages and the three camera modes. Art direction approved. Next: a first small playable slice, Norman's cell and the adjoining corridor; movement, camera, personality, handmade look, a handful of interactions, light, ambient sound, mobile controls and performance; depth over breadth.",
+ "approved_by": "a person (production_approve)",
+ "icon": "face",
+ "icon_idea": "Norman's face, glasses and slight smile, on institutional sage green.",
+ "design": "c",
+ "name": "Booking photo",
+ "idea": "His intake photograph: Norman against the height chart, holding a letter board that happens to be the title.",
+ "palette": {
+  "background": "#8ea68f",
+  "surface": "#efe7d2",
+  "primary": "#1c1c1c",
+  "accent": "#a8281c",
+  "text": "#1d2623"
+ },
+ "type": {
+  "display": "Barlow Condensed 800",
+  "body": "IBM Plex Mono"
+ },
+ "composition": "Centred portrait figure facing us; the wordmark exists inside the scene on the placard he holds. A red rubber stamp carries the tagline at upper left, and a perforated intake form rises from the foot with two stamp buttons side by side.",
+ "flavor": "Deadpan paperwork: the institution is certain, and he is being perfectly nice about it.",
+ "files": {
+  "phone": "art-direction/target/phone.png",
+  "browser": "art-direction/target/browser.png",
+  "desktop": "art-direction/target/desktop.png",
+  "play": "art-direction/target/play.png",
+  "icon": "art-direction/target/icon.png"
+ },
+ "saved": "2026-11-29T22:09:41+00:00"
+}

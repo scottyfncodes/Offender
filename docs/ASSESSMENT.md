@@ -225,6 +225,23 @@ Reusable escape routes (5.5) were also approved explicitly.
 
 These are written as rules in [`ART_DIRECTION.md`](ART_DIRECTION.md).
 
+### 2026-11-29: first screen, icon, and the first playable slice
+
+| Decision | Answer |
+|---|---|
+| First screen | **C, Booking photo. Locked.** |
+| App icon | **Norman's face. Locked.** |
+| From the other designs | Carry **Postcard's environmental warmth** and **Lights out's night-time atmosphere** into the playable world. |
+| Companion languages | **Kept**: Sketchbook (the Book of Freedom) and Block print (institutional documents). |
+| Camera | **Kept**: the three established modes (close behind, raised when confined, intimate in conversation), wide for maps only. |
+| Art direction | **Approved.** Move beyond static mock-ups. |
+| What to build | **A first small playable slice, centred on Norman's cell and the adjoining corridor.** Priorities: responsive third-person movement; camera behaviour and transitions; Norman's personality through movement and idle animation; the handmade stop-motion identity; a handful of meaningful environmental interactions; lighting, ambient sound and atmosphere; mobile controls and performance. |
+| What not to build yet | Progression systems, NPC schedules, escape mechanics, additional environments. The owner wants to feel what it is like to inhabit the world first. "Do not mistake prototype breadth for progress. A small, exceptionally convincing playable space is the goal." |
+
+This changes the order in the roadmap: the freedom run stays second, but nothing is built on
+top of this slice until the owner has played it and answered the questions in
+[`ROADMAP.md`](ROADMAP.md).
+
 The owner restated the creative pillars and the central emotional objective; they are recorded
 at the top of [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
