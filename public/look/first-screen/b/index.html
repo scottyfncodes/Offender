@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>offender</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4ecd8">
+<style>
+  @font-face { font-family: Fraunces; font-weight: 900; font-display: swap; src: url(fonts/fraunces-latin-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: Fraunces; font-weight: 600; font-display: swap; src: url(fonts/fraunces-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Fraunces; font-weight: 400; font-display: swap; src: url(fonts/fraunces-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Archivo; font-weight: 400; font-display: swap; src: url(fonts/archivo-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Archivo; font-weight: 700; font-display: swap; src: url(fonts/archivo-latin-700-normal.woff2) format('woff2'); }
+  :root {
+    --bg: #f4ecd8; --surface: #fffaf0; --primary: #b9481f; --accent: #5d8a6c; --text: #2b2a26; --soft: #6a655a; --rule: #d9cfb6;
+    --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px;
+    --pad-x: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --serif: Fraunces, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.4 Archivo, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  .screen { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+  .title, .play { position: absolute; inset: 0; }
+  .play { display: none; }
+  [data-state="play"] .title { display: none; }
+  [data-state="play"] .play { display: block; }
+
+  /* a postcard: the picture side on top, the written side below */
+  .title { display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); gap: var(--s3); }
+  .photo { position: relative; flex: 1 1 0; min-height: 0; background: var(--surface); padding: 8px; border-radius: 3px; box-shadow: 0 1px 0 var(--rule), 0 10px 24px rgba(74,58,30,.16); }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 38%; border-radius: 2px; }
+  .card { flex: 0 0 auto; padding: 0 8px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+  h1 { margin: 0 0 0 -2px; font: 900 clamp(58px, 17.5vw, 76px)/.86 var(--serif); letter-spacing: -.045em; }
+  .tag { margin: var(--s2) 0 0; font: 600 17px/1.2 var(--serif); color: var(--primary); }
+  .stamp { flex: 0 0 auto; width: 62px; height: 74px; margin-top: 4px; border: 1.5px dashed var(--accent); border-radius: 2px; display: grid; place-items: center; text-align: center;
+    font: 700 9px/1.25 Archivo, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); transform: rotate(3deg); }
+  nav { margin-top: var(--s3); border-top: 1.5px solid var(--text); }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); min-height: 48px; padding: 13px 0 11px; border-bottom: 1px solid var(--rule); color: var(--text); text-decoration: none; }
+  .row b { font: 600 21px/1 var(--serif); }
+  .row span { font-size: 13px; color: var(--soft); text-align: right; }
+  .row.go b { color: var(--primary); }
+  .row.go b::after { content: " →"; }
+  .row:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--soft); }
+  .foot a { color: inherit; text-underline-offset: 3px; }
+
+  /* in play */
+  .plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .hud { position: absolute; inset: 0; padding: max(14px, env(safe-area-inset-top)) var(--pad-x) max(18px, env(safe-area-inset-bottom)); pointer-events: none; }
+  .chips { display: flex; justify-content: space-between; }
+  .chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; background: var(--surface); border-radius: 18px; box-shadow: 0 2px 10px rgba(40,30,10,.22); font: 600 15px/1 var(--serif); color: var(--text); }
+  .stick { position: absolute; left: var(--pad-x); bottom: max(26px, env(safe-area-inset-bottom)); width: 96px; height: 96px; border-radius: 50%; border: 1.5px solid rgba(255,250,240,.75); background: rgba(255,250,240,.16); }
+  .stick::after { content: ""; position: absolute; left: 30px; top: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,250,240,.82); }
+  .act { position: absolute; right: var(--pad-x); bottom: max(30px, env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+    background: var(--surface); color: var(--primary); border: 2px solid var(--primary); font: 600 15px/1.05 var(--serif); box-shadow: 0 6px 18px rgba(40,30,10,.3); }
+  .back { position: absolute; right: var(--pad-x); top: max(58px, calc(env(safe-area-inset-top) + 44px)); pointer-events: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; background: rgba(255,250,240,.86); border-radius: 22px; color: var(--soft); font-size: 12px; text-decoration: none; }
+
+  @media (orientation: landscape) and (min-width: 700px) {
+    .title { flex-direction: row; align-items: stretch; padding: 28px; gap: 40px; }
+    .photo { flex: 0 0 auto; height: 100%; aspect-ratio: 1; padding: 12px; }
+    .photo img { object-position: 50% 50%; }
+    .card { flex: 1 1 0; align-self: center; max-width: 460px; padding: 0; }
+    h1 { font-size: clamp(72px, 7.2vw, 108px); }
+    .tag { font-size: 22px; }
+    .stamp { width: 84px; height: 100px; font-size: 11px; }
+    nav { margin-top: 32px; } .row b { font-size: 24px; } .row { min-height: 60px; padding: 18px 0 14px; }
+    .stick { bottom: 34px; } .act { bottom: 38px; }
+  }
+</style>
+</head>
+<body>
+<main class="screen">
+  <section class="title" aria-label="Title">
+    <div class="photo">
+      <picture>
+        <source media="(orientation: landscape) and (min-width: 700px)" srcset="title-l.webp">
+        <img src="title-p.webp" alt="Morning in cell 14. A man in a cardigan stands with his back to us, looking up at a high barred window. A plant sits on the sill, and beyond it are the roofs and the big wheel of the town below.">
+      </picture>
+    </div>
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>offender</h1>
+          <p class="tag">Wrong guy. Right attitude.</p>
+        </div>
+        <div class="stamp" aria-hidden="true">Lower<br>Mossgate<br>· 9 am ·</div>
+      </div>
+      <nav aria-label="Main">
+        <a class="row go" href="#play"><b>Continue</b><span>Day 12, a fine morning</span></a>
+        <a class="row" href="#play"><b>New game</b><span>Arrive, with one suitcase</span></a>
+        <a class="row" href="#"><b>Settings</b><span>Sound, controls, saves</span></a>
+      </nav>
+      <p class="foot"><span>A cozy game about getting out more.</span><span>by <a href="https://haveanapp.com" data-haveanapp>HaveAnApp</a></span></p>
+    </div>
+  </section>
+
+  <section class="play" aria-label="In play">
+    <picture>
+      <source media="(orientation: landscape)" srcset="play-l.webp">
+      <img class="plate" src="play-p.webp" alt="The corridor of C Block in the morning, from just behind Norman. Officer Doyle is walking toward him with a newspaper.">
+    </picture>
+    <div class="hud">
+      <div class="chips"><span class="chip">Morning · Day 12</span><span class="chip">$14.50</span></div>
+      <a class="back" href="#">back to title</a>
+      <div class="stick" aria-hidden="true"></div>
+      <div class="act">Say good<br>morning</div>
+    </div>
+  </section>
+</main>
+<script>
+  const sync = () => { document.documentElement.dataset.state = location.hash === '#play' ? 'play' : 'title'; };
+  addEventListener('hashchange', sync); sync();
+</script>
+</body>
+</html>

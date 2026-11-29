@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>offender · eight looks</title>
+<meta name="description" content="Eight ways to draw the same cell on the same evening. Pick the one offender should be.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ecdc">
+<style>
+  @font-face { font-family: Fraunces; font-weight: 900; font-display: swap; src: url(../fonts/fraunces-latin-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: Fraunces; font-weight: 600; font-display: swap; src: url(../fonts/fraunces-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Archivo; font-weight: 400; font-display: swap; src: url(../fonts/archivo-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Archivo; font-weight: 700; font-display: swap; src: url(../fonts/archivo-latin-700-normal.woff2) format('woff2'); }
+  :root {
+    --paper: #f3ecdc; --card: #fbf7ec; --ink: #1d2623; --soft: #55615c; --rule: #d8cfb9;
+    --sage: #8ea68f; --pine: #2f4a45; --ember: #c9552b;
+    --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px; --s6: 64px; --s7: 104px;
+    --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Archivo, system-ui, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; margin: 0; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .eyebrow { font: 700 12px/1 Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+
+  header { padding: var(--s6) 0 var(--s5); border-bottom: 2px solid var(--ink); }
+  .mark { font-weight: 900; font-size: clamp(64px, 17vw, 168px); line-height: .82; letter-spacing: -0.055em; margin: var(--s3) 0 var(--s3) -0.04em; }
+  .tag { font: 600 clamp(20px, 3.4vw, 30px)/1.15 Fraunces, serif; color: var(--pine); }
+  .lede { max-width: 62ch; margin-top: var(--s4); font-size: 18px; }
+  .lede + .lede { margin-top: var(--s3); color: var(--soft); }
+
+  section { padding: var(--s6) 0; }
+  section + section { border-top: 1px solid var(--rule); }
+  .head { display: grid; gap: var(--s2); margin-bottom: var(--s5); max-width: 62ch; }
+  .head h2 { font-weight: 900; font-size: clamp(32px, 6vw, 52px); line-height: 1; }
+  .head p { color: var(--soft); }
+
+  .looks { display: grid; gap: var(--s6) var(--s4); grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .looks { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .looks { grid-template-columns: repeat(4, 1fr); gap: var(--s6) var(--s4); } }
+  .look { display: grid; gap: var(--s3); align-content: start; }
+  .look a.shot, .cam a.shot { display: block; background: var(--card); border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 664; }
+  .title { display: flex; align-items: baseline; gap: var(--s2); }
+  .num { font: 700 13px/1 Archivo, sans-serif; letter-spacing: .08em; color: var(--ember); min-width: 1.6em; }
+  .look h3 { font-weight: 900; font-size: 30px; line-height: 1; }
+  .pick { margin-left: auto; align-self: center; font: 700 11px/1 Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 6px 8px 5px; border-radius: 3px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+  .pick.wild { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .idea { font: 600 19px/1.3 Fraunces, serif; }
+  dl { margin: 0; display: grid; gap: var(--s2); font-size: 15px; line-height: 1.45; }
+  dt { font: 700 11px/1.4 Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  dd { margin: 0; }
+
+  .rec { display: grid; gap: var(--s4); }
+  @media (min-width: 900px) { .rec { grid-template-columns: 5fr 7fr; gap: var(--s6); align-items: start; } }
+  .rec h2 { font-weight: 900; font-size: clamp(32px, 6vw, 52px); line-height: 1; }
+  .rec .body { display: grid; gap: var(--s3); max-width: 62ch; }
+  .rec ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s2); }
+
+  .cams { display: grid; gap: var(--s5) var(--s3); grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 900px) { .cams { grid-template-columns: repeat(4, 1fr); gap: var(--s4); } }
+  .cam { display: grid; gap: var(--s2); align-content: start; }
+  .cam h3 { font-weight: 900; font-size: 22px; line-height: 1.05; }
+  .cam p { font-size: 15px; line-height: 1.45; color: var(--soft); }
+
+  .answer { background: var(--ink); color: var(--paper); border-radius: 8px; padding: var(--s5) var(--s4); display: grid; gap: var(--s3); }
+  .answer h2 { font-weight: 900; font-size: clamp(28px, 5vw, 40px); line-height: 1.05; }
+  .answer p { max-width: 60ch; color: #d9d3c2; }
+  .answer .say { font: 600 clamp(19px, 2.6vw, 24px)/1.35 Fraunces, serif; color: var(--paper); }
+  .answer .say span { display: block; }
+  .answer .say span::before { content: "“"; } .answer .say span::after { content: "”"; }
+
+  footer { padding: var(--s5) 0 calc(var(--s5) + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); color: var(--soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); justify-content: space-between; }
+  footer a { text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Visual direction · pick one of eight</p>
+  <h1 class="mark">offender</h1>
+  <p class="tag">Wrong guy. Right attitude.</p>
+  <p class="lede">The same cell, the same evening, the same man with the same cup of tea, drawn eight different ways. One of these becomes the game.</p>
+  <p class="lede">Every picture is the size of an iPhone browser window and was drawn by the engine the game will run on, so what you see is what a phone can do. Each is also taken from a different distance. The camera is a separate question, in part two. These are studies made in an afternoon: judge the direction, not the finish.</p>
+</header>
+
+<section aria-labelledby="h-looks">
+  <div class="head">
+    <p class="eyebrow">Part one</p>
+    <h2 id="h-looks">Eight looks</h2>
+    <p>C Block, cell 14. Norman, his plant, his slippers, the board over the desk. Walt is across the corridor and Officer Doyle is on his round. Tap any picture to see it full size.</p>
+  </div>
+
+  <div class="looks">
+
+    <article class="look">
+      <a class="shot" href="img/riso.webp"><img src="img/riso.webp" width="1170" height="1992" alt="Riso: the cell from a raised camera, printed in teal, coral and yellow ink with visible halftone dots on cream paper."></a>
+      <div class="title"><span class="num">01</span><h3>Riso</h3><span class="pick">My pick</span></div>
+      <p class="idea">Three inks on cheap paper, like a zine someone inside printed.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Raised and following, the front of the cell cut away.</dd></div>
+        <div><dt>Good at</dt><dd>Warmth and identity at once. The prison, the Undercroft and the town can each be the same press with different inks.</dd></div>
+        <div><dt>Watch for</dt><dd>Dots can shimmer when the camera moves. Needs a strict rule for which ink does what.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/poster.webp"><img loading="lazy" src="img/poster.webp" width="1170" height="1992" alt="Poster: the cell seen square-on like a stage set, in flat mid-century shapes with one hard shadow and a dark teal surround."></a>
+      <div class="title"><span class="num">02</span><h3>Poster</h3></div>
+      <p class="idea">Flat shapes and one long evening shadow. The cell as a small theatre.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Square-on, from where the back wall was.</dd></div>
+        <div><dt>Good at</dt><dd>The calmest and most legible of the eight. Ages well. Very light on a phone.</dd></div>
+        <div><dt>Watch for</dt><dd>Flat can slide into bland. Every object has to be designed as a shape, not just modelled.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/stop-motion.webp"><img loading="lazy" src="img/stop-motion.webp" width="1170" height="1992" alt="Stop-motion: a close third-person view behind Norman, soft clay surfaces, warm window light and shallow focus."></a>
+      <div class="title"><span class="num">03</span><h3>Stop-motion</h3></div>
+      <p class="idea">Clay and felt under a warm lamp. A set you could reach into.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Third person, close behind him.</dd></div>
+        <div><dt>Good at</dt><dd>The strongest sense of being in the room. The brief's "handcrafted miniature", taken literally.</dd></div>
+        <div><dt>Watch for</dt><dd>The heaviest for a phone, and the hardest to make truly good without a sculptor. Close to how many cozy 3D games already look.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/sketchbook.webp"><img loading="lazy" src="img/sketchbook.webp" width="1170" height="1992" alt="Sketchbook: Norman at eye level in pencil line and loose watercolour on cream paper, with handwritten notes in the margin."></a>
+      <div class="title"><span class="num">04</span><h3>Sketchbook</h3></div>
+      <p class="idea">Pencil and watercolour, as if Norman drew it himself. Notes in the margin.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Eye level, a step inside the door.</dd></div>
+        <div><dt>Good at</dt><dd>The most personal and the gentlest. The margin notes are a free place for his voice.</dd></div>
+        <div><dt>Watch for</dt><dd>Pale pictures lose contrast outdoors on a phone. Hand-drawn lines are hard to keep steady in motion.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/block-print.webp"><img loading="lazy" src="img/block-print.webp" width="1170" height="1992" alt="Block print: Norman seen from the corridor through heavy black bars, carved hatching, with one orange ink for his cardigan and the evening light."></a>
+      <div class="title"><span class="num">05</span><h3>Block print</h3><span class="pick wild">Wild card</span></div>
+      <p class="idea">Carved ink and one warm colour. A grim prison story, until you notice the slippers.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>From the corridor, through the bars.</dd></div>
+        <div><dt>Good at</dt><dd>The brand's own joke: it looks serious first. Nothing else on a phone looks like it.</dd></div>
+        <div><dt>Watch for</dt><dd>Dense and dark on a small screen. Hard to live in for hours. Possibly better as the game's print voice than as its world.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/funnies.webp"><img loading="lazy" src="img/funnies.webp" width="1170" height="1992" alt="The funnies: a close-up of Norman smiling with his tea, in thick black outlines and Ben-Day dots, with a yellow caption box."></a>
+      <div class="title"><span class="num">06</span><h3>The funnies</h3></div>
+      <p class="idea">Brush outlines and newsprint dots. A daily strip about a man and his tea.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Close on his face, the block behind him.</dd></div>
+        <div><dt>Good at</dt><dd>Character charm and instant readability. Captions give the deadpan a home.</dd></div>
+        <div><dt>Watch for</dt><dd>Thick lines get busy in a crowded room. Reads younger and louder than the brief's tone.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/crunchy.webp"><img loading="lazy" src="img/crunchy.webp" width="1170" height="1992" alt="Crunchy: Norman from behind waving through the bars toward Officer Doyle, rendered as chunky low-resolution 3D."></a>
+      <div class="title"><span class="num">07</span><h3>Crunchy</h3></div>
+      <p class="idea">Chunky low-resolution 3D. A game you remember from somewhere.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>The classic follow camera, behind and above.</dd></div>
+        <div><dt>Good at</dt><dd>The lightest of all on a phone. Forgiving of simple models. Instantly a game.</dd></div>
+        <div><dt>Watch for</dt><dd>A familiar indie look, so the least our own. Small details, such as faces and souvenirs, turn to mush.</dd></div>
+      </dl>
+    </article>
+
+    <article class="look">
+      <a class="shot" href="img/dolls-house.webp"><img loading="lazy" src="img/dolls-house.webp" width="1170" height="1992" alt="Doll's house: the whole block from far above as a clean cutaway model, showing Norman's cell, the corridor and Walt's cell."></a>
+      <div class="title"><span class="num">08</span><h3>Doll’s house</h3></div>
+      <p class="idea">The whole block as a clean cutaway model on a table.</p>
+      <dl>
+        <div><dt>Camera</dt><dd>Far above, everything at once.</dd></div>
+        <div><dt>Good at</dt><dd>Showing the community in one glance. Tidy and clear.</dd></div>
+        <div><dt>Watch for</dt><dd>You manage a prison instead of living in a cell, which is what you asked me to avoid. Here as the far end of the range.</dd></div>
+      </dl>
+    </article>
+
+  </div>
+</section>
+
+<section aria-labelledby="h-rec">
+  <div class="rec">
+    <div>
+      <p class="eyebrow">What I would choose</p>
+      <h2 id="h-rec">Riso for the world. Two others kept for jobs.</h2>
+    </div>
+    <div class="body">
+      <p>Riso is the one that is warm and unmistakable at the same time, and it is cheap for a phone to draw. It also solves a problem the brief sets: three worlds that must feel like one. Give the visible prison its teal and cream, the Undercroft amber and brown, the town every bright ink in the drawer, and they are plainly the same press.</p>
+      <p>A look does not have to be the whole game to earn a place. Two of the others suggest jobs for themselves:</p>
+      <ul>
+        <li><strong>Sketchbook</strong> could be the Book of Freedom: the journal drawn in Norman's own hand, whatever the world looks like.</li>
+        <li><strong>Block print</strong> could be the institution's voice: the title screen, the newspaper under the door, the File.</li>
+      </ul>
+      <p>If you want the room to feel most lived-in above all else, Stop-motion is the alternative, with its cost stated above.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-cams">
+  <div class="head">
+    <p class="eyebrow">Part two</p>
+    <h2 id="h-cams">How close do we stand?</h2>
+    <p>One plain style, four distances, so the camera can be judged on its own. You asked that the game feel like inhabiting a man and his room, not managing a model of one.</p>
+  </div>
+  <div class="cams">
+    <article class="cam">
+      <a class="shot" href="img/camera-1.webp"><img loading="lazy" src="img/camera-1.webp" width="780" height="1328" alt="Camera A: Norman at eye level, filling the frame, facing us."></a>
+      <h3>A · With him</h3>
+      <p>Eye level, arm's length. All character, little room. Right for conversations.</p>
+    </article>
+    <article class="cam">
+      <a class="shot" href="img/camera-2.webp"><img loading="lazy" src="img/camera-2.webp" width="780" height="1328" alt="Camera B: a third-person view from just behind Norman, looking across the cell to the window."></a>
+      <h3>B · Behind him</h3>
+      <p>Third person, close. You see what he sees. The front wall has to vanish in a room this small.</p>
+    </article>
+    <article class="cam">
+      <a class="shot" href="img/camera-3.webp"><img loading="lazy" src="img/camera-3.webp" width="780" height="1328" alt="Camera C: a raised view into the cell from above the door, Norman in the middle of the room."></a>
+      <h3>C · Above the door</h3>
+      <p>Raised, looking in. The whole room and still his face. One thumb is enough.</p>
+    </article>
+    <article class="cam">
+      <a class="shot" href="img/camera-4.webp"><img loading="lazy" src="img/camera-4.webp" width="780" height="1328" alt="Camera D: the whole block from far above, Norman very small."></a>
+      <h3>D · The whole block</h3>
+      <p>Everything, and he is a figurine. Useful as a map. Not a place to live.</p>
+    </article>
+  </div>
+  <div class="head" style="margin: var(--s5) 0 0">
+    <p><strong style="color:var(--ink)">My suggestion:</strong> play at B wherever there is room (corridor, yard, town), ease up to C inside small rooms, move in to A when he talks to someone, and keep D for the map only. The camera then follows him the way a friend would, and never looks down on him for long.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-answer">
+  <div class="answer">
+    <p class="eyebrow" style="color:#b9c4b4">Your move</p>
+    <h2 id="h-answer">Tell me a name and a letter.</h2>
+    <p class="say"><span>Riso, camera as suggested</span><span>Poster and Stop-motion, show me both</span><span>Surprise me</span></p>
+    <p>One look, or two to compare. If none of these is right, say what is missing and I will draw a new set. Next come three designs of the real first screen in the look you choose, each with app icon options. Nothing of the game is built until you have picked that too.</p>
+  </div>
+</section>
+
+<footer>
+  <span>offender · working title · visual exploration, phase 0.5</span>
+  <span>by <a href="https://haveanapp.com" data-haveanapp>HaveAnApp</a></span>
+</footer>
+
+</div>
+</body>
+</html>

@@ -2,9 +2,12 @@
   "name": "offender-look-study",
   "private": true,
   "type": "module",
-  "description": "Renders the style exploration: one scene, eight looks, four camera distances.",
+  "description": "Renders offender's look work: the eight-look exploration, and the stop-motion plates, icons and companion drawings for the first-screen designs.",
   "scripts": {
-    "looks": "node shoot.mjs out/final risograph,flat-geometric,low-poly-3d,notebook,linocut,halftone-comic,pixel-art,isometric",
+    "plates": "node shoot.mjs out/fin --shots a-title-p,b-title-p,c-title-p,a-play-l,b-play-l,c-play-l,a-play-p,b-play-p,c-play-p --scale 2 && node shoot.mjs out/fin --shots a-title-l,b-title-l,c-title-l --scale 1.5",
+    "icons": "node shoot.mjs out/fin --shots icon-window,icon-slippers,icon-plant,icon-mug,icon-face,icon-peek --scale 2",
+    "companions": "node shoot.mjs out/fin --shots sketch-plant,sketch-cup,sketch-pastry,print-photo,print-cell --scale 2",
+    "looks": "node shoot.mjs out/looks risograph,flat-geometric,low-poly-3d,notebook,linocut,halftone-comic,pixel-art,isometric",
     "cameras": "for c in eye shoulder diorama dollhouse; do node shoot.mjs out/cams isometric --cam $c; done"
   },
   "dependencies": {

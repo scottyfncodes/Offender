@@ -133,12 +133,16 @@ validated before use.
 
 ## 4. Rendering approach
 
-Final look is chosen by the creative owner from rendered options (see roadmap). The
-constraints any chosen look must fit:
+The look is stop-motion (`ART_DIRECTION.md`). The constraints it is built within:
 
-- **A camera that stays with the character.** Not yet chosen (see `VISUAL_EXPLORATION.md`).
-  Whatever is chosen: walls and ceilings between camera and character cut away, field of view
-  and pitch adapt to portrait and landscape, and the player never has to manage it.
+- **An adaptive third-person camera** (`ART_DIRECTION.md`, section 6): close behind when
+  exploring, raised only in confined spaces, intimate in conversation, wide only for maps.
+  Walls and ceilings between camera and character cut away, field of view and pitch adapt to
+  portrait and landscape, mode changes are eased, and the player never has to manage it.
+- **Stop-motion look, full frame rate.** Hand-made surfaces are computed in the shader from
+  world position and cost almost nothing. Soft shadows and contact darkening are baked into
+  the sets. Focus blur is for the title and conversations only. Input and camera are never
+  stepped.
 - **Lighting is mostly baked into the assets** (vertex colour or small lightmaps), plus one
   directional light. At most one real-time shadow map, replaced by soft contact shadows on
   weaker phones.

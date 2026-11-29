@@ -25,7 +25,8 @@ Do not assume a system exists because a document describes it.
 | `docs/ARCHITECTURE.md` | Stack, code layout, state model, budgets. Describes what is built once code exists. |
 | `docs/VERTICAL_SLICE.md` | Slice contents and the acceptance criteria every release is measured against. |
 | `docs/ROADMAP.md` | Phases, their order, and what the owner checks at the end of each. |
-| `docs/VISUAL_EXPLORATION.md` | The looks and camera distances under consideration, and the pick once made. |
+| `docs/ART_DIRECTION.md` | The approved look as rules: stop-motion, materials, Norman, light, camera, the three visual languages, performance. |
+| `docs/VISUAL_EXPLORATION.md` | The record of the eight looks and four camera distances that were considered. |
 | `tools/look-study/` | The rig that rendered the exploration. Not part of the game. |
 
 ## Design rules that do not bend
@@ -49,8 +50,10 @@ was asked for in passing; raise it instead of building it.
 7. **The player is clever; Norman is lucky to have them.** His obliviousness is never the
    reason a puzzle is solved, and never the butt of the joke.
 8. **Everything about escaping is fiction.** No real security systems, tools or techniques.
-9. **The player inhabits Norman.** The camera stays with him. The game must never feel like
-   managing a miniature prison from above.
+9. **The player inhabits Norman.** The camera stays with him: close behind when exploring,
+   raised only when a confined space requires it, intimate in conversation, wide only for
+   maps. The game must never feel like managing a miniature prison from above. Framing and
+   openness widen with his journey toward freedom.
 10. **Every system feeds the loop** (live, discover, prepare, escape, experience, return,
    grow). If it does not, it is not built.
 
@@ -80,9 +83,15 @@ was asked for in passing; raise it instead of building it.
 - **Budgets are in `docs/ARCHITECTURE.md`** and apply to every scene. iPhone Safari is the
   reference device: one-thumb portrait play, 44 pt targets, safe areas, audio only after a
   tap, pixel ratio capped at 2.
-- **Art is held to `docs/ART_DIRECTION.md`** once it exists. Do not introduce a colour,
-  material or shape language outside it. Generated assets go in this repository's own asset
+- **Art is held to `docs/ART_DIRECTION.md`.** The world is stop-motion: hand-made clay, felt
+  and worn paint under warm practical light, cozy without sanitising the place, and Norman
+  human rather than goofy. Sketchbook is Norman's hand (the Book of Freedom); Block print is
+  the institution's (the File, forms, the newspaper). Do not introduce a colour, material or
+  shape language outside that document. Generated assets go in this repository's own asset
   folders with their source recorded.
+- **Stop-motion is an aesthetic, not a frame rate.** Input and camera are never stepped or
+  delayed. Mobile browser performance comes first: bake what can be baked, and keep lens
+  effects for moments that are not movement.
 
 ## How work ships
 
@@ -98,7 +107,8 @@ was asked for in passing; raise it instead of building it.
 4. After merge, give the owner the live URL. The owner reviews by playing the live build.
    Approved for the product: anonymous, cookieless visit counts, and a subtle "by HaveAnApp"
    credit linking to https://haveanapp.com.
-5. No gameplay is implemented until the owner has approved the visual direction.
+5. No gameplay is implemented until the owner has approved the first screen and app icon
+   (the last open piece of the visual direction).
 6. Passing checks do not mean the game is fun. Pass the playtest questions in
    `docs/VERTICAL_SLICE.md` to the owner and wait for the answers before building on top.
 7. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed
