@@ -1,0 +1,210 @@
+{
+ "assets": {
+  "assets/audio/ambience_cave.ogg": {
+   "format": "ogg",
+   "role": "ambience",
+   "sha256": "ae26d13e3426be70b3fdd236fb2a6cfa80282639e442926b3ed6f361b7757648",
+   "task": "audio.ambience.cave"
+  },
+  "assets/audio/ambience_city.ogg": {
+   "format": "ogg",
+   "role": "ambience",
+   "sha256": "9130a8070149bdd6ad786a4b942a4d6f81e111d196dcbc899e0c20d6d12deb4a",
+   "task": "audio.ambience.city"
+  },
+  "assets/audio/ambience_wind.ogg": {
+   "format": "ogg",
+   "role": "ambience",
+   "sha256": "672e52a020a9b59b7f2f6f64992931030a9744140df10c28b9050d70a8bde749",
+   "task": "audio.ambience.wind"
+  },
+  "assets/audio/click.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "6c6fd97fc139412605d682f116650bd74bba47f5f0b4165cd11f71f065619662",
+   "task": "audio.sfx.click"
+  },
+  "assets/audio/coin.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "c5d344a5ec9aa06dbd82d850f05ce0aab70f501410cd17532e5eb2a6757d80c4",
+   "task": "audio.sfx.coin"
+  },
+  "assets/audio/footstep.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "fe1f96165fbb9a22cc633abbc04ff7c1f0465821e8c10782091ad39c17dae1ae",
+   "task": "audio.sfx.footstep"
+  },
+  "assets/audio/music.ogg": {
+   "format": "ogg",
+   "role": "music",
+   "sha256": "043f1aade37e189a48145397dd36406ecf0a6cfe00ca27285f9d0961f3da3486",
+   "task": "audio.music"
+  },
+  "assets/audio/powerup.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "81af5f3df525a07bc85e014f170351e077d98ce2533fd1fd3c21f8894555b640",
+   "task": "audio.sfx.powerup"
+  },
+  "assets/audio/thud.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "36fdfe31ae6269d52f29d72165cd878b9cc58181fb0aafdb04f51a9ddf83bd4c",
+   "task": "audio.sfx.thud"
+  },
+  "assets/audio/whoosh.ogg": {
+   "format": "ogg",
+   "role": "sfx",
+   "sha256": "4f2c2dc8e657d7b84182b3e16ca2199d323e4ffb648fb4fe65898a7d9d535e63",
+   "task": "audio.sfx.whoosh"
+  },
+  "assets/materials/brick.material.json": {
+   "format": "json",
+   "role": "material",
+   "sha256": "e62bdc09ddf9511d8969b1f59b27a3e21a1273b861d50ebcd928a33e95adfd59",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_ao.png": {
+   "format": "png",
+   "role": "ao",
+   "sha256": "c180801e464f70939e64b3787247f8e1c0088921133f855becf08ffeb114f8af",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_basecolor.png": {
+   "format": "png",
+   "role": "basecolor",
+   "sha256": "358daabfb28a97b3f2ead56a15dbd9d7f5e53bb6999f12df4e52b42a8d09ee08",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_height16.png": {
+   "format": "png",
+   "role": "height",
+   "sha256": "df373f1c48c89909bbb511614152c051c32819084b3bb200f471c3c1dcc58b6b",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_metallic.png": {
+   "format": "png",
+   "role": "metallic",
+   "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_normal.png": {
+   "format": "png",
+   "role": "normal (opengl)",
+   "sha256": "e63eb08487ba9aed2d089b0b2a51a84c26ce4a95b9edba81a5d54c0baf32aa34",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_orm.png": {
+   "format": "png",
+   "role": "orm (R=AO G=roughness B=metallic, glTF)",
+   "sha256": "73338dfd8ddcf306f9118d3cceef95c55534f9104334dc4cb0197ea62955e74a",
+   "task": "materials.brick"
+  },
+  "assets/materials/brick_roughness.png": {
+   "format": "png",
+   "role": "roughness",
+   "sha256": "a8ffa22a337a39d7522cd4c8dfc4e1163b98bccb6b5eb370b67b0b9045dc8699",
+   "task": "materials.brick"
+  },
+  "assets/materials/stone.material.json": {
+   "format": "json",
+   "role": "material",
+   "sha256": "54d4d1bdd80f3a819b1b493cb9493603933861e4028547f177c0481ce99b0f94",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_ao.png": {
+   "format": "png",
+   "role": "ao",
+   "sha256": "740c2a388630e9bdaf4ef80e78da3f2fecd5d59cc1a6eb6b7823525aa624f85f",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_basecolor.png": {
+   "format": "png",
+   "role": "basecolor",
+   "sha256": "5d2cdfee8c6771d34ae4040dcdd5af87640441d03c0d4d1f13a097048ae83c95",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_height16.png": {
+   "format": "png",
+   "role": "height",
+   "sha256": "2b0e5193783d1473fbcdd74a72597fbf57602b97d7163371a050d69525d3e128",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_metallic.png": {
+   "format": "png",
+   "role": "metallic",
+   "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_normal.png": {
+   "format": "png",
+   "role": "normal (opengl)",
+   "sha256": "0a05494bdcd872412215ec767f2186c88fb3b9fa0c4bc2c1136490cb50b016d0",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_orm.png": {
+   "format": "png",
+   "role": "orm (R=AO G=roughness B=metallic, glTF)",
+   "sha256": "8337091ee26ed78392407535f021b3ed3583735df4571c4e0aea3c5dfc3438f3",
+   "task": "materials.stone"
+  },
+  "assets/materials/stone_roughness.png": {
+   "format": "png",
+   "role": "roughness",
+   "sha256": "e10cc1386c81a390f3dc3de94d11dd23ef1bf99b478d446a671c1d7a7984993b",
+   "task": "materials.stone"
+  },
+  "assets/materials/wood.material.json": {
+   "format": "json",
+   "role": "material",
+   "sha256": "a2d4e4cb82422df32cb15fd7ea6313fbece9fa6126afb743bfcc67155c91f94f",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_ao.png": {
+   "format": "png",
+   "role": "ao",
+   "sha256": "362e1712340a24ccd3ce4a4ea2b3dc1a3f27680e95e1b6e072f69861c30a4ba1",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_basecolor.png": {
+   "format": "png",
+   "role": "basecolor",
+   "sha256": "355054f9983dac5a1cbf56e2590e61e1fff2f5afb7e4fa36c914022fae9a80f1",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_height16.png": {
+   "format": "png",
+   "role": "height",
+   "sha256": "da564d3d65eecd0af9b9e57a9a8bd535a8b634f7172f7d2ab241fde4af27ee5f",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_metallic.png": {
+   "format": "png",
+   "role": "metallic",
+   "sha256": "ef2a4c8949cdab1ef24e678bdb88cc276b1fd75e62066e47011c2ce53996efe6",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_normal.png": {
+   "format": "png",
+   "role": "normal (opengl)",
+   "sha256": "506257e3f89eef9817d53f7b5b2464b8a6ea50afcaf7a6885736fe75cef4d77d",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_orm.png": {
+   "format": "png",
+   "role": "orm (R=AO G=roughness B=metallic, glTF)",
+   "sha256": "f5ee048368ea15a231569807fd3614a6e95abd6a47e2afddb1aaf54c8f3e2d6c",
+   "task": "materials.wood"
+  },
+  "assets/materials/wood_roughness.png": {
+   "format": "png",
+   "role": "roughness",
+   "sha256": "835c5f2e6b5dac13e4892acdd93603920dd8d470625d45077394e37a3de76d36",
+   "task": "materials.wood"
+  }
+ },
+ "owner": "integration",
+ "schema": "gitcraft-assets/1"
+}

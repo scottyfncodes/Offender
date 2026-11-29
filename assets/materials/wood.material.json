@@ -1,0 +1,32 @@
+{
+ "name": "wood",
+ "pbrMetallicRoughness": {
+  "baseColorTexture": "wood_basecolor.png",
+  "metallicRoughnessTexture": "wood_orm.png",
+  "metallicFactor": 1.0,
+  "roughnessFactor": 1.0
+ },
+ "normalTexture": "wood_normal.png",
+ "occlusionTexture": "wood_orm.png",
+ "emissiveTexture": null,
+ "tiling_m": 2.0,
+ "three": {
+  "type": "MeshStandardMaterial",
+  "map": "wood_basecolor.png (SRGBColorSpace, RepeatWrapping)",
+  "normalMap": "wood_normal.png",
+  "roughnessMap": "wood_orm.png",
+  "metalnessMap": "wood_orm.png",
+  "aoMap": "wood_orm.png",
+  "displacementMap": "wood_height16.png (optional)",
+  "emissiveMap": null
+ },
+ "averages": {
+  "basecolor_srgb": [
+   0.507,
+   0.344,
+   0.202
+  ],
+  "roughness": 0.701,
+  "metallic": 0.0
+ }
+}
