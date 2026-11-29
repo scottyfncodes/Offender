@@ -1,6 +1,6 @@
-# OFFENDER: Technical Architecture
+# offender: Technical Architecture
 
-**Status:** proposed in Phase 0, pending approval. No code exists yet. When code lands, this
+**Status:** approach approved on 2026-11-29. No game code exists yet. When code lands, this
 document is updated to describe what was built, not what was planned.
 
 ---
@@ -136,8 +136,9 @@ validated before use.
 Final look is chosen by the creative owner from rendered options (see roadmap). The
 constraints any chosen look must fit:
 
-- **Diorama camera.** Perspective, elevated, following. Walls and ceilings between camera and
-  character cut away. Field of view and pitch adapt to portrait and landscape.
+- **A camera that stays with the character.** Not yet chosen (see `VISUAL_EXPLORATION.md`).
+  Whatever is chosen: walls and ceilings between camera and character cut away, field of view
+  and pitch adapt to portrait and landscape, and the player never has to manage it.
 - **Lighting is mostly baked into the assets** (vertex colour or small lightmaps), plus one
   directional light. At most one real-time shadow map, replaced by soft contact shadows on
   weaker phones.

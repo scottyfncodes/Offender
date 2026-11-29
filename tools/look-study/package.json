@@ -1,0 +1,13 @@
+{
+  "name": "offender-look-study",
+  "private": true,
+  "type": "module",
+  "description": "Renders the style exploration: one scene, eight looks, four camera distances.",
+  "scripts": {
+    "looks": "node shoot.mjs out/final risograph,flat-geometric,low-poly-3d,notebook,linocut,halftone-comic,pixel-art,isometric",
+    "cameras": "for c in eye shoulder diorama dollhouse; do node shoot.mjs out/cams isometric --cam $c; done"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

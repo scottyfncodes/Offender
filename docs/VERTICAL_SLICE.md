@@ -1,8 +1,8 @@
-# OFFENDER: Vertical Slice
+# offender: Vertical Slice
 
 What the first complete version contains, and how we will know it is done.
 
-**Status:** proposed in Phase 0, pending approval.
+**Status:** approved on 2026-11-29.
 
 ---
 
