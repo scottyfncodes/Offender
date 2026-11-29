@@ -11,8 +11,9 @@ things as the clock allows, and get politely arrested at sunset. Then you go hom
 
 ## Status
 
-Phase 0.5: the plan is approved and the look is being chosen. No game code yet. See
-[`docs/ROADMAP.md`](docs/ROADMAP.md) and the live [look page](public/look/index.html) (served at `/look/`).
+Phase 0.5: the plan and the art direction (stop-motion) are approved, and the first screen is
+being chosen. No game code yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and the live
+[look page](public/look/index.html) (served at `/look/`).
 
 ## Documents
 
@@ -21,5 +22,6 @@ Phase 0.5: the plan is approved and the look is being chosen. No game code yet. 
 - [`docs/VERTICAL_SLICE.md`](docs/VERTICAL_SLICE.md): what the first version contains and how it is judged
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how it is built
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): the phases
-- [`docs/VISUAL_EXPLORATION.md`](docs/VISUAL_EXPLORATION.md): the looks and cameras under consideration
+- [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md): the approved look, as rules
+- [`docs/VISUAL_EXPLORATION.md`](docs/VISUAL_EXPLORATION.md): the looks and cameras that were considered
 - [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md): the original brief

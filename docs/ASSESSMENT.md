@@ -212,6 +212,19 @@ Recommended answer first in each case.
 
 Reusable escape routes (5.5) were also approved explicitly.
 
+### 2026-11-29: art direction
+
+| Decision | Answer |
+|---|---|
+| Visual style | **Stop-motion. Approved.** Lean into the handcrafted miniature: clay-like characters, tactile materials, worn surfaces, imperfect edges, warm practical lighting, subtle environmental details. Cozy without sanitising the reality of incarceration. Norman human, not cartoonishly goofy. |
+| Camera | **Approved as suggested**, as an adaptive third-person camera: close behind Norman when exploring; raised only when a confined space requires it; more intimate in conversation; wide views reserved for maps and orientation. Framing and environmental openness should gradually reinforce his journey toward freedom. |
+| Brand styling | **Lower-case `offender`. Approved.** |
+| Companion languages | **Sketchbook for the Book of Freedom, Block print for institutional documents**, as complementary visual languages, not competing gameplay styles. |
+| Performance | Mobile browser performance is the priority, without sacrificing visual identity. Stop-motion is an aesthetic, not a reason for choppy controls or camera movement. |
+| First screen and app icon | Three designs with icon options presented at `/look/`. **Awaiting the owner's pick.** No gameplay is built before it. |
+
+These are written as rules in [`ART_DIRECTION.md`](ART_DIRECTION.md).
+
 The owner restated the creative pillars and the central emotional objective; they are recorded
 at the top of [`GAME_DESIGN.md`](GAME_DESIGN.md).
 

@@ -1,10 +1,13 @@
 # offender: Visual Exploration
 
 Phase 0.5. Eight looks and four camera distances, presented to the owner at `/look/`
-(`public/look/index.html`). **Status: awaiting the owner's pick.** Nothing here is decided.
+(now kept at `/look/styles/`). **Status: decided on 2026-11-29.** The owner chose
+**Stop-motion** with the camera as suggested, and gave Sketchbook and Block print jobs as
+companion languages. The rules are in [`ART_DIRECTION.md`](ART_DIRECTION.md). The
+recommendation below was Riso; it is kept as written at the time.
 
-Once a look and a camera are chosen, this document records the choice and is replaced as the
-working reference by `docs/ART_DIRECTION.md`.
+This document is the record of what was considered. The working reference is
+`docs/ART_DIRECTION.md`.
 
 ## What was made
 
@@ -66,7 +69,8 @@ any of them. Frame rate was not measured: they were rendered in software.
 
 ## What happens next
 
-1. The owner picks one look (or two to compare, or asks for a new set) and a camera approach.
-2. Three designs of the real first screen in that look, at phone and desktop sizes, each with a
-   frame of play and app icon options.
+1. ~~The owner picks one look and a camera approach.~~ Done: Stop-motion, camera as suggested.
+2. ~~Three designs of the real first screen in that look, each with a frame of play and app icon
+   options.~~ Presented at `/look/`: **Booking photo**, **Postcard** and **Lights out**, with two
+   icon options each, plus the Book of Freedom in Sketchbook and the File in Block print.
 3. The owner picks a design and an icon together. Only then does Phase 1 begin.

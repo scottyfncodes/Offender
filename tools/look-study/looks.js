@@ -1,6 +1,8 @@
 // Eight interpretations of the same scene. A look is: a camera, a little lighting, how surfaces are made,
 // and the shader that turns the passes into a picture.
 
+import { clayMaterial } from './clay.js';
+
 export const GLSL_COMMON = /* glsl */`
 precision highp float;
 uniform sampler2D tBeauty, tAlbedo, tLight, tNormal, tDepth;
@@ -102,6 +104,49 @@ export const LOOKS = {
         col = pow(col, vec3(.96, 1., 1.06));                    // warm the shadows
         vec2 c = vUv - .5; col *= 1. - dot(c, c) * .55;
         col += (hash(p + seed) - .5) * .028;
+        gl_FragColor = vec4(col, 1.);
+      }`,
+  },
+
+  // -------------------------------------------------------------- THE APPROVED DIRECTION: stop-motion, properly
+  // Hand-pressed clay, felt, worn paint; one warm practical light; a real lens with a shallow focus.
+  stopmotion: {
+    name: 'Stop-motion', camera: CAMERAS.shoulder, setup: CAMERAS.shoulder.setup,
+    handmade: 0.007, exposure: 1.1,
+    light: { sun: 6.5, hemi: 0.7, hemiSky: '#9db3c6', lamp: 2.6, bulb: 1.7, bounce: 2.4, shadowRadius: 4 },
+    material: (slot, c, THREE) => clayMaterial(THREE, slot, c),
+    uniforms: { focus: 2.75, aperture: 0.85, tilt: 0, aoAmt: 0.75, bloomAmt: 0.5, vig: 0.5, hdrClamp: 3.0 },
+    frag: /* glsl */`
+      uniform float focus, aperture, tilt, aoAmt, bloomAmt, vig, hdrClamp;
+      float cocAt(float d, vec2 uv){ float c = abs(d - focus) / d * aperture - .06;
+        return clamp(max(c, tilt * smoothstep(.16, .5, abs(uv.y - .5))), 0., 1.); }
+      void main(){
+        vec2 p = vUv * res; float d0 = depth(vUv); float coc = cocAt(d0, vUv);
+        float jit = hash(p) * 6.2832;
+        vec3 acc = vec3(0.), bl = vec3(0.); float ws = 0.;
+        for (int i = 0; i < 48; i++){
+          float a = float(i) * 2.39996 + jit, r = sqrt((float(i) + .5) / 48.); vec2 dir = vec2(cos(a), sin(a));
+          vec2 u = vUv + dir * r * coc * 15. * px / res; float ds = depth(u); float cs = cocAt(ds, u);
+          float w = (ds < d0 - .08) ? max(cs, .04) : 1.;                 // sharp things in front do not smear backwards
+          acc += min(texture2D(tBeauty, u).rgb, vec3(hdrClamp)) * w; ws += w;
+          vec3 hb = texture2D(tBeauty, vUv + dir * (.15 + r) * 34. * px / res).rgb;      // the lamp blooms a little
+          bl += clamp(hb - vec3(1.1), 0., 2.2);
+        }
+        // things that touch darken each other, as they do on a real table-top set
+        float occ = 0., rad = .055 / d0;
+        for (int i = 0; i < 14; i++){
+          float a = float(i) * 2.39996 + jit, r = sqrt((float(i) + .5) / 14.);
+          float df = d0 - depth(vUv + vec2(cos(a) * res.y / res.x, sin(a)) * r * rad);
+          occ += smoothstep(.012, .07, df) * smoothstep(.45, .12, df);
+        }
+        float ao = 1. - occ / 14. * aoAmt * (1. - coc * .7);
+        vec3 lin = acc / ws * mix(vec3(.80, .74, .78), vec3(1.), ao) * mix(.82, 1., ao) + bl / 48. * bloomAmt;
+        vec3 col = toS(tone(lin));
+        col = mix(col, col * col * (3. - 2. * col), .28);
+        col = pow(col, vec3(.97, 1., 1.05));                             // warm the shadows
+        col = col * .975 + .02;                                          // film blacks are never black
+        vec2 c = vUv - .5; col *= 1. - dot(c, c) * vig;
+        col += (hash(p + seed) - .5) * .03;
         gl_FragColor = vec4(col, 1.);
       }`,
   },

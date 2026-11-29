@@ -6,7 +6,8 @@ slice, with notes on where each system grows. The original brief is
 [`ASSESSMENT.md`](ASSESSMENT.md).
 
 **Status:** approved with refinements on 2026-11-29 (decision log in `ASSESSMENT.md`, section
-7). The camera and the look are still being chosen. Names of people and places are
+7). The look is stop-motion and the camera is decided (see `ART_DIRECTION.md`); the first
+screen and app icon are being chosen. Names of people and places are
 placeholders; the working title is **offender**, in lower case.
 
 ---
@@ -70,11 +71,12 @@ fifteen to twenty minutes once the player knows the game.
 
 ## 4. Camera
 
-Not yet chosen. The condition set by the owner: the player should feel they inhabit Norman and
-his surroundings, not that they manage a miniature prison. Four distances are under
-consideration in [`VISUAL_EXPLORATION.md`](VISUAL_EXPLORATION.md). The working suggestion is a
-camera that stays close behind him wherever there is room, rises only as far as a small room
-forces it to, moves in for conversations, and pulls right back only for a map.
+Decided (2026-11-29). An adaptive third-person camera that stays with Norman: close behind
+him while exploring, raised only when a confined space requires it, more intimate in
+conversation, and wide only for maps and orientation. The player inhabits him and never
+manages a miniature prison. Framing and openness widen as his world does, so the picture
+itself carries his journey toward freedom. Rules in
+[`ART_DIRECTION.md`](ART_DIRECTION.md), section 6.
 
 ## 5. Time
 

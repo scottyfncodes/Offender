@@ -1,14 +1,22 @@
-// Renders the key scene in one look: four passes (beauty, flat colour, light only, normals+depth),
-// then the look's own print/paint/photograph shader over them.
+// Renders one picture: a set, a camera and some light, through one look.
+// Four passes (lit, flat colour, light only, normals+depth), then the look's own shader over them.
+//   ?shot=<id>                 a named shot from shots.js (the first-screen plates, icons, documents)
+//   ?look=<id>[&cam=<name>]    one of the eight exploration looks, optionally from a study camera
 import * as THREE from 'three';
-import { buildScene, BASE_PALETTE } from './scene.js';
+import { buildScene, buildIntake, buildStill, BASE_PALETTE } from './scene.js';
 import { LOOKS, CAMERAS, GLSL_COMMON } from './looks.js';
+import { SHOTS } from './shots.js';
+import { wobble } from './clay.js';
+import { paintSky, paintPlacard } from './paint.js';
 
 const q = new URLSearchParams(location.search);
-const look = LOOKS[q.get('look') || 'debug'];
-const W = +(q.get('w') || 780), H = +(q.get('h') || 1328);
-const camSpec = q.get('cam') ? CAMERAS[q.get('cam')] : look.camera;
-const setup = { ...(look.setup || {}), ...(q.get('cam') ? (CAMERAS[q.get('cam')].setup || {}) : {}) };
+const shot = q.get('shot') ? SHOTS[q.get('shot')] : null;
+const base = LOOKS[shot ? shot.look : (q.get('look') || 'debug')];
+const look = shot ? { ...base, ...(shot.lookOver || {}), light: { ...(base.light || {}), ...(shot.light || {}) }, palette: { ...(base.palette || {}), ...(shot.palette || {}) }, uniforms: { ...(base.uniforms || {}), ...(shot.uniforms || {}) } } : base;
+const W = shot ? shot.size[0] : +(q.get('w') || 780), H = shot ? shot.size[1] : +(q.get('h') || 1328);
+const camSpec = shot ? shot.camera : (q.get('cam') ? CAMERAS[q.get('cam')] : look.camera);
+const setup = shot ? (shot.setup || {}) : { ...(look.setup || {}), ...(q.get('cam') ? (CAMERAS[q.get('cam')].setup || {}) : {}) };
+const setName = shot ? (shot.set || 'cell') : 'cell';
 
 const canvas = document.getElementById('c');
 const frame = document.getElementById('frame');
@@ -21,32 +29,50 @@ renderer.setSize(W * OUT, H * OUT, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = look.hardShadows ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
+await document.fonts.load('800 40px "Barlow Condensed"'); await document.fonts.load('600 40px "Barlow Condensed"');
+const tex = (cv) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const skyTex = setup.sky ? tex(paintSky(setup.sky)) : null;
+
 const scene = new THREE.Scene();
-const built = buildScene({ normanPose: setup.pose });
+let built;
+if (setName === 'intake') built = buildIntake({ normanPose: setup.pose, placard: tex(paintPlacard()) });
+else if (setName.startsWith('still:')) built = buildStill(setName.slice(6), shot.setOpts || {});
+else built = buildScene({ normanPose: setup.pose, sky: skyTex, wearingSlippers: !!shot });
 scene.add(built.root);
-built.norman.rotation.y = setup.yaw ?? Math.PI;
-if (setup.normanPos) built.norman.position.set(...setup.normanPos);
-if (setup.doyle) { built.doyle.position.set(...setup.doyle.pos); built.doyle.rotation.y = setup.doyle.yaw; }
+if (built.norman) {
+  built.norman.rotation.y = setup.yaw ?? (setName === 'cell' ? Math.PI : 0);
+  if (setup.normanPos) built.norman.position.set(...setup.normanPos);
+  if (setup.lean) built.norman.rotation.x = setup.lean;
+}
+if (setup.doyle && built.doyle) { built.doyle.position.set(...setup.doyle.pos); built.doyle.rotation.y = setup.doyle.yaw; }
+if (setup.walt && built.walt) { built.walt.position.set(...setup.walt.pos); built.walt.rotation.y = setup.walt.yaw; }
+if (look.handmade) wobble(THREE, built.root, built.meshes, look.handmade);
 
 // ---------------------------------------------------------------- light
 const L = { sun: 5.2, sunColor: '#ffb061', hemi: 0.9, hemiSky: '#aac3d4', hemiGround: '#9a8468', lamp: 1.6, bulb: 1.4, corridor: 3.2, walt: 2.6, bounce: 1.2, ...(look.light || {}) };
 const WIN = new THREE.Vector3(0, 2.07, -1.8);
-const sunDir = new THREE.Vector3(L.sunX ?? 0.065, L.sunY ?? -0.414, 1).normalize();
 const sun = new THREE.DirectionalLight(L.sunColor, L.sun);
-sun.position.copy(WIN).addScaledVector(sunDir, -9);
-sun.target.position.copy(WIN).addScaledVector(sunDir, 3);
+if (L.sunPos) { sun.position.set(...L.sunPos); sun.target.position.set(...(L.sunTarget || [0, 0.8, 0])); }
+else {
+  const sunDir = new THREE.Vector3(L.sunX ?? 0.065, L.sunY ?? -0.414, 1).normalize();
+  sun.position.copy(WIN).addScaledVector(sunDir, -9); sun.target.position.copy(WIN).addScaledVector(sunDir, 3);
+}
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
+const ext = L.shadowExtent ?? 6;
+Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: 30 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = L.shadowRadius ?? 3;
 scene.add(sun, sun.target);
 scene.add(new THREE.HemisphereLight(L.hemiSky, L.hemiGround, L.hemi));
-const pt = (c, i, d, x, y, z) => { const p = new THREE.PointLight(c, i, d, 2); p.position.set(x, y, z); scene.add(p); return p; };
-pt('#ffbe72', L.lamp, 2.6, 0.9, 1.02, -0.62);
-pt('#ffd59a', L.bulb, 5, -0.3, 2.25, 1.05);
-pt('#ffb777', L.bounce, 4, 0.25, 0.9, 1.0);
-for (const x of [-3.4, 0.4, 4.2]) pt('#cdeedd', L.corridor, 7, x, 2.55, 3.1);
-pt('#ffc27a', L.walt, 4.5, -0.9, 2.1, 6.3);
+const pt = (c, i, d, x, y, z) => { if (!i) return; const p = new THREE.PointLight(c, i, d, 2); p.position.set(x, y, z); scene.add(p); };
+if (setName === 'cell') {
+  pt(L.lampColor || '#ffbe72', L.lamp, L.lampReach || 2.6, 0.9, 1.02, -0.62);
+  pt('#ffd59a', L.bulb, 5, -0.3, 2.25, 1.05);
+  pt('#ffb777', L.bounce, 4, 0.25, 0.9, 1.0);
+  for (const x of [-3.4, 0.4, 4.2]) pt(L.corridorColor || '#cdeedd', L.corridor, 7, x, 2.55, 3.1);
+  pt('#ffc27a', L.walt, 4.5, -0.9, 2.1, 6.3);
+}
+for (const e of L.extra || []) pt(e.color, e.intensity, e.reach || 6, ...e.pos);
 
 // ---------------------------------------------------------------- camera
 const aspect = W / H;
@@ -59,6 +85,7 @@ if (camSpec.type === 'ortho') {
 }
 camera.position.set(...camSpec.pos);
 camera.lookAt(new THREE.Vector3(...camSpec.target));
+if (camSpec.shift) camera.setViewOffset(W, H, camSpec.shift[0] * W, camSpec.shift[1] * H, W, H);   // re-frame without changing perspective
 camera.updateProjectionMatrix();
 
 // ---------------------------------------------------------------- materials per pass
@@ -69,28 +96,33 @@ const normalMat = new THREE.MeshNormalMaterial();
 const whiteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 });
 const cache = {};
 const hide = new Set(camSpec.hide || []), remove = new Set(camSpec.remove || []), stubs = new Set(camSpec.stubs || []);
+const matsFor = (slot, map) => {
+  const c = new THREE.Color(pal[slot]);
+  const em = EMISSIVE[slot] ? EMISSIVE[slot] * (look.emissive?.[slot] ?? look.emissiveScale ?? 1) : 0;
+  const emC = em ? (map ? new THREE.Color(1, 1, 1) : c.clone()).multiplyScalar(em) : null;
+  const beauty = em ? new THREE.MeshBasicMaterial({ color: emC, map: map || null })
+    : (look.material ? look.material(slot, map ? new THREE.Color('#ffffff') : c, THREE) : new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : c, roughness: 0.9 }));
+  if (map && !em) beauty.map = map;
+  return {
+    beauty,
+    albedo: new THREE.MeshBasicMaterial({ color: map ? '#ffffff' : (em ? c.clone().lerp(new THREE.Color('#ffffff'), 0.25) : c), map: map || null }),
+    light: em ? new THREE.MeshBasicMaterial({ color: emC, map: map || null }) : whiteMat,
+    normal: normalMat,
+  };
+};
 for (const m of built.meshes) {
   const { slot, part } = m.userData;
   if (!(slot in pal)) console.warn('no colour for slot', slot);
   if (part.startsWith('stub:')) { if (!stubs.has(part.slice(5))) { m.visible = false; continue; } }
   else if (remove.has(part) || (camSpec.removeIf && camSpec.removeIf(m))) { m.visible = false; continue; }
-  if (!cache[slot]) {
-    const c = new THREE.Color(pal[slot]);
-    const em = EMISSIVE[slot];
-    const emC = em ? c.clone().multiplyScalar(em * (look.emissiveScale ?? 1)) : null;
-    cache[slot] = {
-      beauty: em ? new THREE.MeshBasicMaterial({ color: emC }) : (look.material ? look.material(slot, c, THREE) : new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 })),
-      albedo: new THREE.MeshBasicMaterial({ color: em ? c.clone().lerp(new THREE.Color('#ffffff'), 0.25) : c }),
-      light: em ? new THREE.MeshBasicMaterial({ color: emC }) : whiteMat,
-      normal: normalMat,
-    };
-  }
-  const isHidden = hide.has(part);
-  m.userData.mats = isHidden ? { beauty: hiddenMat, albedo: hiddenMat, light: hiddenMat, normal: hiddenMat } : cache[slot];
+  const map = m.userData.map || (slot === 'sky' ? skyTex : null);
+  if (map) m.userData.mats = matsFor(slot, map);
+  else m.userData.mats = (cache[slot] ||= matsFor(slot, null));
+  if (hide.has(part)) m.userData.mats = { beauty: hiddenMat, albedo: hiddenMat, light: hiddenMat, normal: hiddenMat };
 }
 
 // ---------------------------------------------------------------- render targets
-const lo = look.grid ? look.grid : null;                     // low-res looks work on their own pixel grid
+const lo = look.grid ? look.grid : null;
 const RW = lo ? lo[0] : Math.round(W * OUT), RH = lo ? lo[1] : Math.round(H * OUT);
 const filt = lo ? THREE.NearestFilter : THREE.LinearFilter;
 const mk = (samples, depth) => {
@@ -131,10 +163,9 @@ const post = new THREE.ShaderMaterial({
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader: GLSL_COMMON + look.frag,
 });
-const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
-const postScene = new THREE.Scene(); postScene.add(quad);
+const postScene = new THREE.Scene(); postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 renderer.setRenderTarget(null);
 renderer.render(postScene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1));
 
-if (look.overlay && !q.get('cam')) document.getElementById('overlay').innerHTML = look.overlay(W, H);
+if (look.overlay && !q.get('cam') && !shot) document.getElementById('overlay').innerHTML = look.overlay(W, H);
 document.fonts.ready.then(() => requestAnimationFrame(() => { window.__done = true; }));

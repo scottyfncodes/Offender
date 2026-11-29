@@ -1,7 +1,8 @@
 # offender: Roadmap
 
-**Current phase: 0.5 (the look). The plan is approved. No game code exists. Waiting for the
-owner to pick a look and a camera at `/look/`.**
+**Current phase: 0.5 (the look). The plan and the art direction (stop-motion, adaptive
+camera) are approved. No game code exists. Waiting for the owner to pick a first screen and
+an app icon at `/look/`.**
 
 Each phase is one pull request into `main`, merged after verification, with a live URL to
 play. Each phase ends with something a person can judge on a phone, and the next phase does
@@ -24,13 +25,16 @@ Before any game code. Two picks, both yours:
 
 1. **Style and camera.** Eight renderings of the same key scene (Norman in his cell, evening
    light) in genuinely different styles, and the same scene from four camera distances.
-   *Presented; awaiting the pick.* See [`VISUAL_EXPLORATION.md`](VISUAL_EXPLORATION.md).
+   **Done:** Stop-motion, with the camera as suggested. See
+   [`VISUAL_EXPLORATION.md`](VISUAL_EXPLORATION.md) and [`ART_DIRECTION.md`](ART_DIRECTION.md).
 2. **Design.** Three designs of the real first screen in the chosen style, at phone and
    desktop sizes, each with a frame of play and app icon options.
 
-**Done when:** one look and one icon are chosen. The result is written into
-`docs/ART_DIRECTION.md` as rules (palette with jobs, shading, proportions, type), and every
-later phase is held to it.
+   *Presented at `/look/`; awaiting the pick.*
+
+**Done when:** one first screen and one icon are chosen. `docs/ART_DIRECTION.md` already holds
+the approved rules; the pick adds the measured palette and type, and every later phase is held
+to it.
 
 ## Phase 1: First Morning
 
