@@ -11,9 +11,17 @@ things as the clock allows, and get politely arrested at sunset. Then you go hom
 
 ## Status
 
-Phase 0.5: the plan and the art direction (stop-motion) are approved, and the first screen is
-being chosen. No game code yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and the live
-[look page](public/look/index.html) (served at `/look/`).
+Phase 1: the first playable slice. Norman's cell and the corridor outside it, in the approved
+stop-motion direction: walk, look out of the window, water the plant, read the paper, talk to
+Officer Doyle, rest until evening, and see the block after lights out. See
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for what is and is not built.
+
+```
+npm install
+npm run dev      # play it locally
+npm test         # the rules
+npm run build && npm run e2e   # play the built game in a headless browser
+```
 
 ## Documents
 

@@ -1,0 +1,237 @@
+{
+ "version": 1,
+ "product": "game",
+ "viewports": [
+  "phone",
+  "desktop"
+ ],
+ "note": "offender has no fail state and no results screen by design: nothing is ever lost. The nearest things are shot in their place: the one moment the world says no (the cell door at night), and what a finished day gives back (the next morning).",
+ "shots": [
+  {
+   "id": "title",
+   "name": "The booking photograph, fully loaded",
+   "kind": "title",
+   "steps": [],
+   "wait_for": {
+    "selector": "#b-begin"
+   }
+  },
+  {
+   "id": "cell-morning",
+   "name": "In the cell, first morning",
+   "kind": "play",
+   "steps": [
+    {
+     "click": "#b-begin"
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+   }
+  },
+  {
+   "id": "the-photograph",
+   "name": "The photograph is taken and the cell appears",
+   "kind": "moment",
+   "moment": "the-photograph",
+   "steps": [
+    {
+     "click": "#b-begin"
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+   },
+   "sequence": {
+    "after_ms": 1200
+   }
+  },
+  {
+   "id": "through-the-door",
+   "name": "Out of the door: the camera comes down behind him",
+   "kind": "moment",
+   "moment": "through-the-door",
+   "steps": [
+    {
+     "click": "#b-begin"
+    },
+    {
+     "wait": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(0.05, 1.45, 0)"
+    },
+    {
+     "hold": {
+      "key": "s",
+      "ms": 1400
+     }
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game.shot === 'behind'"
+   },
+   "sequence": {
+    "after_ms": 1300
+   }
+  },
+  {
+   "id": "lights-out",
+   "name": "Lights out: the door slides across and one lamp is on",
+   "kind": "moment",
+   "moment": "lights-out",
+   "steps": [
+    {
+     "click": "#b-begin"
+    },
+    {
+     "wait": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    },
+    {
+     "wait": "window.__game.state.time === 'evening' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game.state.time === 'night' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+   },
+   "sequence": {
+    "after_ms": 1500
+   }
+  },
+  {
+   "id": "corridor",
+   "name": "The corridor, close behind him",
+   "kind": "play",
+   "steps": [
+    {
+     "click": "#b-begin"
+    },
+    {
+     "wait": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-1.2, 3.0, -1.57)"
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game.shot === 'behind'"
+   }
+  },
+  {
+   "id": "locked-door",
+   "name": "The door at night: the one thing that says no",
+   "kind": "fail",
+   "steps": [
+    {
+     "click": "#b-begin"
+    },
+    {
+     "wait": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    },
+    {
+     "wait": "window.__game.state.time === 'evening' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    },
+    {
+     "wait": "window.__game.state.time === 'night' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(0.05, 1.42, 0)"
+    },
+    {
+     "wait": "window.__game.place === 'door'"
+    },
+    {
+     "press": "e"
+    }
+   ],
+   "wait_for": {
+    "selector": "#h-caption:not([hidden])"
+   }
+  },
+  {
+   "id": "day-two",
+   "name": "The next morning: what a day gives back",
+   "kind": "results",
+   "steps": [
+    {
+     "click": "#b-begin"
+    },
+    {
+     "wait": "window.__game && window.__game.ready && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    },
+    {
+     "wait": "window.__game.state.time === 'evening' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    },
+    {
+     "wait": "window.__game.state.time === 'night' && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+    },
+    {
+     "eval": "window.__game.teleport(-0.84, 0.55, 3.1)"
+    },
+    {
+     "wait": "window.__game.place === 'bed'"
+    },
+    {
+     "press": "e"
+    }
+   ],
+   "wait_for": {
+    "js": "window.__game.state.day === 2 && window.__game.mode === 'play' && !document.getElementById('fade').classList.contains('on')"
+   }
+  }
+ ]
+}

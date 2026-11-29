@@ -3,3 +3,4 @@ dist/
 .vercel/
 gitcraft-out/
 tools/look-study/out/
+e2e/out/

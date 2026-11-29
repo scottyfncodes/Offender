@@ -1,8 +1,8 @@
 # offender: Roadmap
 
-**Current phase: 0.5 (the look). The plan and the art direction (stop-motion, adaptive
-camera) are approved. No game code exists. Waiting for the owner to pick a first screen and
-an app icon at `/look/`.**
+**Current phase: 1 (First Morning). The first playable slice is built and live: Norman's cell and
+the corridor outside it. Waiting for the owner to play it and answer the questions below before
+anything is built on top.**
 
 Each phase is one pull request into `main`, merged after verification, with a live URL to
 play. Each phase ends with something a person can judge on a phone, and the next phase does
@@ -36,17 +36,50 @@ Before any game code. Two picks, both yours:
 the approved rules; the pick adds the measured palette and type, and every later phase is held
 to it.
 
-## Phase 1: First Morning
+## Phase 1: First Morning (built)
 
-*Risk addressed: does it look and feel right on an iPhone?*
+*Risk addressed: does it feel right to inhabit this place, on an iPhone?*
 
-The project scaffold, the deployment pipeline, the title screen, and one small walkable
-place at final quality: Norman's cell, the C Block corridor and the yard. Character
-movement, the diorama camera, touch and keyboard controls, the interaction prompt, one
-conversation, saving and resuming.
+One small place, made to be convincing before anything is made to be big.
 
-**You check:** movement and camera comfort on your phone; whether the place looks like a
-world you want to be in; load time.
+**What is in it**
+
+- The title: the approved booking photograph. Begin takes the picture.
+- Norman's cell and the corridor of C Block, in the stop-motion look, at three times of day
+  (Postcard's morning, a warm evening, Lights out's night).
+- Third-person movement: a stick under the thumb, or the keyboard. Quick to start, quicker to
+  stop, an unhurried top speed, and no way to get stuck.
+- The adaptive camera: raised in the cell, close behind in the corridor, over the shoulder in
+  conversation, and his own view at the window, with eased changes between them.
+- Norman himself: a slippered shuffle, both hands round a mug, a lean into each start and a
+  settle on each stop, a head that turns to whatever is near, blinking, and a sip of tea when
+  left alone.
+- Thirteen things in reach: the plant, the window, the lamp, the radio, the Book of Freedom
+  (Sketchbook), the Gazette (Block print), the cinnamon roll, the bed, the cell door at night,
+  Officer Doyle and his crossword, Walt across the way, and the two doors at the corridor's ends.
+- Time that moves only when he rests on the bed. At night the cell door is shut.
+- Synthesised ambient sound: room tone, the corridor's lights, birds, the town, crickets, his
+  footsteps, a small radio.
+- Saving: automatic, validated, with a backup. Closing the tab loses nothing.
+
+**What is deliberately not in it**
+
+Money, jobs, friendship levels, wishes, schedules, the hidden prison, digging, the board,
+escapes, the town, the File as a system, the opening sequence. None of it is started.
+
+**You check** (only a person on a real phone can):
+
+1. Did moving him feel like moving a person, or like steering a cursor?
+2. Did the camera ever get in your way, or make you feel you were looking at a model instead
+   of being in a room? In particular: walking out of the cell door, and turning round in the
+   corridor.
+3. After five minutes, could you say what kind of man Norman is, and did you like him?
+4. Was there anything in the cell you went back to for no reason?
+5. Did the room feel different at night, and did you want to stay in it?
+6. Did it run smoothly on your iPhone, and stay smooth after ten minutes? (Frame rate has not
+   been measured on a phone.)
+7. Did the sound add to the place, or would you turn it off? (It was written without being
+   heard.)
 
 ## Phase 2: A Lovely Afternoon
 
@@ -54,8 +87,8 @@ world you want to be in; load time.
 
 Main Street and the pond. The afternoon clock, the nine activities, souvenirs, recapture
 vignettes, the summary card, the first version of the Book of Freedom and the File.
-Souvenirs can be placed in the cell. Getting out is a temporary door for now, clearly marked
-as such.
+Souvenirs can be placed in the cell. Getting out is a temporary door for now (the east door of
+the corridor already says "This one goes somewhere. Not today."), clearly marked as such.
 
 **You check:** playtest questions 1, 3, 6 and 7. If the afternoon is not fun here, we fix it
 here, before building the game around it.

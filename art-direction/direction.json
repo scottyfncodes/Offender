@@ -1,0 +1,175 @@
+{
+ "product": {
+  "promise": "Five minutes of being a decent man in a small room he has made his own, with nothing asked of you and nothing that can go wrong.",
+  "audience": "People who play cozy games on their phone in short sittings and notice when something has been made with care; they like deadpan more than jokes.",
+  "context": "One-handed on an iPhone in a spare few minutes, sound often off, picked up and put down mid-thought; also at a desk in a browser tab."
+ },
+ "art": {
+  "concept": "A stop-motion film about a man in a prison cell, presented by the prison's own paperwork: the world is hand-pressed clay under a warm lamp, and everything the player touches on screen is a form, a stamp or a letter board.",
+  "style": {
+   "look": "low-poly-3d",
+   "name": "Stop-motion",
+   "design": "c",
+   "from": "picked",
+   "modifier": "rounded, hand-pressed clay and felt, never faceted; with Postcard's morning warmth and Lights out's night carried into the playable world"
+  },
+  "target": "art-direction/target/phone.png",
+  "palette": {
+   "background": "#8ea68f",
+   "surface": "#efe7d2",
+   "primary": "#1c1c1c",
+   "accent": "#a8281c",
+   "text": "#1d2623",
+   "jobs": {
+    "background": "institutional sage: the walls below the dado line and the ground of the title",
+    "surface": "form paper: every panel, chip and caption",
+    "primary": "letter-board black: the main button and all rules and borders",
+    "accent": "rubber-stamp red: the tagline, a speaker's name, focus rings, and nothing else",
+    "text": "typewriter ink on paper"
+   }
+  },
+  "type": {
+   "display": "Barlow Condensed 800, upper case with open tracking",
+   "body": "IBM Plex Mono 400",
+   "why": "Condensed stencil caps are what a prison paints on a door and presses into a letter board; typewriter mono is what it fills forms in with. Norman's own hand (Caveat) appears only in his Book, and the Gazette's slab (Alfa Slab One) only in print."
+  },
+  "shape": "Interface: square-cornered paper with 3 px radii, 1.5 to 2 px black rules, one perforated edge, hard offset shadows, no gradients. World: rounded and slightly out of true; nothing has a machined edge; people are about four heads tall.",
+  "motion": "Input and camera run at the full frame rate and are never stepped. The camera eases between its three shots over about a second and otherwise follows a fraction behind him. Panels rise 8 px as they appear. Time passes only behind a dark card. The title never moves until the photograph is taken.",
+  "avoid": [
+   "faceted low-poly or anything that reads as an asset pack",
+   "glossy plastic toy characters or a goofy, wide-grinned Norman",
+   "a clean, sanitised prison with no wear on it",
+   "a management view looking down on a model of a prison",
+   "glassy translucent game HUD with gradients and glows"
+  ],
+  "references": [],
+  "accept_tells": [
+   {
+    "id": "eyebrow",
+    "reason": "Small tracked capitals above a heading are how an institution labels a form field; they appear as form labels and nowhere decoratively."
+   }
+  ],
+  "moments": [
+   {
+    "id": "the-photograph",
+    "name": "The photograph",
+    "what": "Pressing Begin fires the camera flash on his booking photo; the screen goes dark, a card reads the time and day, and the cell fades up around him.",
+    "why": "It turns the title into an event in his life and makes the first second of play an arrival."
+   },
+   {
+    "id": "through-the-door",
+    "name": "Through the door",
+    "what": "Walking out of the cell, the raised camera comes down over about a second to sit close behind him while the corridor ceiling returns overhead.",
+    "why": "It is the camera rule made visible: the view opens only as far as the space allows, and it is the first time the world gets bigger."
+   },
+   {
+    "id": "lights-out",
+    "name": "Lights out",
+    "what": "Turning in for the night goes dark; when the picture returns the door has slid shut, the block is blue, and one desk lamp makes a warm pool in the cell.",
+    "why": "It carries the Lights out design into play and shows that the same room is three places."
+   }
+  ],
+  "shots": "art-direction/shots.json"
+ },
+ "play": {
+  "pillars": [
+   "Inhabit him: the camera, his walk and his small habits make the player Norman, not his keeper",
+   "Home is inside: every object in the cell is his and says something about him",
+   "Nothing is timed and nothing is lost: time moves only when he rests",
+   "The world is sincere and the paperwork is absurd"
+  ],
+  "loop": {
+   "verb": "walk up to something and do the one thing it offers",
+   "challenge": "nothing resists; the pull is curiosity about what each thing is to him, and what changes at another time of day",
+   "feedback": "he turns to it, makes a small gesture with a sound of its own, and one deadpan line appears on a strip of form paper",
+   "reward": "a line worth reading, a small lasting change to the room (a watered plant, a lit lamp, a radio playing), and now and then a document in another hand",
+   "seconds": 20
+  },
+  "controls": {
+   "touch": "Drag anywhere to walk: a stick appears under the thumb and follows it (52 px of travel for full speed, 14% dead zone). One labelled button at the lower right, at least 132 by 64 px, does whatever is in reach.",
+   "desktop": "W A S D or arrows to walk, E or Space to act, Esc to pause. Mouse drag also works as the stick."
+  },
+  "feel": {
+   "walk_speed": "1.55 m/s, a stroll in slippers",
+   "acceleration": "11 m/s^2, full speed in about 0.14 s",
+   "deceleration": "16 m/s^2, stops in about 0.1 s",
+   "turn_rate": "11 rad/s toward where he is heading",
+   "step_rate": "6.6 rad of leg swing per metre, so feet never slide",
+   "camera_change": "1.05 s smoother-step between shots",
+   "camera_follow": "exponential follow, rate 7 per second",
+   "reach": "0.36 to 0.95 m around each thing",
+   "lean": "spring 90, damping 11: leans 0.085 rad into a walk and rocks back on stopping",
+   "first_input": "movement begins on the first frame after input"
+  },
+  "feedback": [
+   {
+    "event": "the stick is pushed",
+    "response": "he moves that frame, leans into it, his feet patter in time and each step sounds"
+   },
+   {
+    "event": "he comes within reach of something",
+    "response": "his head turns to it, the button rises with its name, and a soft tick sounds"
+   },
+   {
+    "event": "the button is pressed",
+    "response": "he turns to face the thing, makes its gesture, its own sound plays and a line appears"
+   },
+   {
+    "event": "he walks through the cell door",
+    "response": "the camera comes down behind him, the ceiling returns, and the sound of the room widens into the corridor"
+   },
+   {
+    "event": "he rests",
+    "response": "a low two-note card, darkness, the name of the new time of day, and a changed light, sky and sound when the picture returns"
+   },
+   {
+    "event": "he tries the door at night",
+    "response": "a metal rattle, a reaching gesture and a polite line; nothing is taken and nothing is scolded"
+   },
+   {
+    "event": "the stick is released",
+    "response": "he stops within a tenth of a second, settles back on his heels, and after a while sips his tea"
+   }
+  ],
+  "curve": [
+   {
+    "at_seconds": 0,
+    "introduces": "the cell from above the door, and that dragging moves him"
+   },
+   {
+    "at_seconds": 15,
+    "introduces": "the first thing in reach and the one button: plant, lamp, radio, window, the Book, the paper"
+   },
+   {
+    "at_seconds": 90,
+    "introduces": "the open door, the corridor close behind him, and the first time the world is larger than the room"
+   },
+   {
+    "at_seconds": 150,
+    "introduces": "other people: Doyle's crossword and Walt across the way, with the camera moving in"
+   },
+   {
+    "at_seconds": 240,
+    "introduces": "resting: evening, then lights out with the door shut, then a new day"
+   }
+  ],
+  "fail": "There is no losing. Nothing in the slice can be failed, taken away or timed. The only refusal is the cell door at night, which is telegraphed by the Lights out card and the door visibly sliding shut, answered with one polite line, and costs nothing.",
+  "mastery": "A player who knows the place moves through it without looking for the button, knows which lines change at which time of day, sets the lamp and the radio the way they like before turning in, and has found everything Walt and Doyle will say.",
+  "playtest": [
+   "Did moving him feel like moving a person, or like steering a cursor?",
+   "Did the camera ever get in your way, or make you feel you were looking at a model instead of being in a room?",
+   "After five minutes, could you say what kind of man Norman is, and did you like him?",
+   "Was there anything in the cell you went back to for no reason?",
+   "Did the room feel different at night, and did you want to stay in it?",
+   "Did it run smoothly on your phone, and did it stay smooth after ten minutes?",
+   "Did the sound add to the place, or would you turn it off?"
+  ]
+ },
+ "done_when": [
+  "A person holding a phone in one hand can walk Norman from his bed to Officer Doyle and back without looking at their thumb.",
+  "Every one of the thirteen things in reach answers with a gesture, a sound and a line, at each time of day it is available.",
+  "Closing the tab at any moment and reopening it returns to the same day, time, lamp, radio and plant.",
+  "Walking through the cell door changes the shot without a cut, in both directions.",
+  "The slice loads to the title in under 2.5 MB and draws within 120 calls and 150,000 triangles."
+ ]
+}

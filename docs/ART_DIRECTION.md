@@ -1,12 +1,11 @@
 # offender: Art Direction
 
-The look of the game, as rules. Approved by the owner on 2026-11-29 except where marked
-**open**. Everything visual is held to this document; if something is not covered, extend it
-here before building.
+The look of the game, as rules. Approved by the owner on 2026-11-29, and locked with the choice
+of first screen and icon the same day. Everything visual is held to this document; if something
+is not covered, extend it here before building.
 
-**Open:** the first screen and the app icon (three options are presented at `/look/`). Once
-picked, the chosen frame is saved as the target and this document gains its measured palette
-and type.
+The chosen frame is saved in `art-direction/target/`, and the direction in machine-readable form
+(palette with jobs, type, feel numbers, signature moments) in `art-direction/direction.json`.
 
 ---
 
@@ -100,9 +99,10 @@ Mobile browser performance comes first, without giving up the identity:
 |---|---|
 | Hand-made surfaces (clay, felt, paint, wear) | Kept. Computed from position; nearly free. |
 | Slightly irregular edges | Kept. Done once when a model is made. |
-| Soft shadows and contact darkening | Baked into the sets. At most one real-time shadow for characters. |
-| Shallow focus | Title, conversations and photographs only. Never during movement on a phone. |
-| Bloom, vignette, grain | One cheap pass, or off on weak devices. |
+| Soft shadows | One real-time shadow map for the whole set in the slice. Baking is the next step if phones need it. |
+| Contact darkening | Not in the slice. To be baked into the sets. |
+| Shallow focus | Not in the slice. Reserved for the title photograph and, later, conversations. |
+| Vignette, grain | A CSS layer over the picture: free. Bloom is not used. |
 
 Budgets are in `ARCHITECTURE.md`. Frame rate has not yet been measured on a real iPhone; the
 first build must do so before more is built on top.
@@ -121,13 +121,40 @@ compete with it.
 Sketches and prints depict the same clay objects and people, so the three always read as one
 world seen by three parties. The block print is where the bureaucratic humour lives.
 
-## 9. Brand
+## 9. The first screen, the interface and the icon
+
+**The first screen is the Booking photo:** Norman against the height chart, holding a letter
+board that is the title. The tagline is a red rubber stamp. The menu is the intake form.
+Pressing Begin takes the photograph.
+
+**The interface is the institution's paperwork.** Everything the player touches on screen is a
+form, a chip, a stamp or a strip of paper.
+
+| Role | Colour | Job |
+|---|---|---|
+| Background | `#8ea68f` | Institutional sage: the walls below the dado, the ground of the title |
+| Surface | `#efe7d2` | Form paper: every panel, chip and caption |
+| Primary | `#1c1c1c` | Letter-board black: the main button, all rules and borders |
+| Accent | `#a8281c` | Rubber-stamp red: the tagline, a speaker's name, focus rings. Nothing else. |
+| Text | `#1d2623` | Typewriter ink on paper (5.9:1 on the background, 12.6:1 on paper) |
+
+Type: **Barlow Condensed 800** in tracked capitals for anything stamped or stencilled, **IBM Plex
+Mono** for anything typed. Square corners (3 px), 1.5 to 2 px black rules, hard offset shadows,
+no gradients, no glow.
+
+**The app icon is Norman's face** on institutional sage (`public/icons/`).
+
+**Carried forward from the designs not chosen**, at the owner's request: Postcard's environmental
+warmth is the morning (a high clean sun, a pale sky, the town and its wheel beyond the window);
+Lights out's atmosphere is the night (the block blue and dim, the door shut, one desk lamp).
+
+## 10. Brand
 
 The name is **offender**, in lower case wherever it appears as a name. Tagline: *Wrong guy.
 Right attitude.* Secondary: *A cozy game about getting out more.* The brand may look like a
 serious prison game for a moment before it reveals itself; it must never stay there.
 
-## 10. Reference
+## 11. Reference
 
 Rendered studies and the rig that made them: `/look/` and `tools/look-study/`. The earlier
 eight-look exploration is kept at `/look/styles/`.
