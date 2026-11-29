@@ -1,0 +1,94 @@
+# OFFENDER
+
+*Wrong guy. Right attitude.*
+
+A cozy prison life sim in stylized 3D for the browser. A decent man, jailed for his
+double's crimes, builds a comfortable life inside and slips out now and then for one timed
+afternoon of ordinary pleasures before being politely recaptured. Prison is home. Getting
+out is the adventure. Getting caught is the punchline and the way home.
+
+## Where things stand
+
+Read `docs/ROADMAP.md` first: it names the current phase and what is and is not built.
+Do not assume a system exists because a document describes it.
+
+| Document | What it is |
+|---|---|
+| `docs/MASTER_PROMPT.md` | The owner's original brief, verbatim. The source of the game's identity. Never edit. |
+| `docs/ASSESSMENT.md` | Phase 0 analysis, the proposals that depart from the brief, and the decision log. |
+| `docs/GAME_DESIGN.md` | The living design. Update it in the same pull request as any change to how the game plays. |
+| `docs/ARCHITECTURE.md` | Stack, code layout, state model, budgets. Describes what is built once code exists. |
+| `docs/VERTICAL_SLICE.md` | Slice contents and the acceptance criteria every release is measured against. |
+| `docs/ROADMAP.md` | Phases, their order, and what the owner checks at the end of each. |
+
+## Design rules that do not bend
+
+These come from the brief's twelve principles. A change that breaks one is wrong even if it
+was asked for in passing; raise it instead of building it.
+
+1. **Prison is home.** Nothing the player owns, knows or has built is ever taken away. No
+   fail state, no game over, no punishment by loss.
+2. **Recapture is the reward ending of an afternoon**, never a failure. It is funny and it is
+   a homecoming.
+3. **One clock.** Time pressure exists only during a freedom run. Nothing inside the walls
+   is timed.
+4. **Urgency comes from appetite, not threat.** Nobody is chased. Nothing is frightening.
+5. **He goes out for something and comes back with something.** A system on one side of the
+   wall must give something to the other side, or it does not belong.
+6. **The world deepens before it widens.** Prefer a new meaning for an existing place over a
+   new place.
+7. **The player is clever; Norman is lucky to have them.** His obliviousness is never the
+   reason a puzzle is solved, and never the butt of the joke.
+8. **Everything about escaping is fiction.** No real security systems, tools or techniques.
+9. **Every system feeds the loop** (live, discover, prepare, escape, experience, return,
+   grow). If it does not, it is not built.
+
+## Tone
+
+- Deadpan. The world is sincere, the situation is absurd, nobody winks.
+- Short lines, plain words. People say less than they mean.
+- Comedy lives in the gap between what happened and what was written down about it.
+- A sincere moment is not followed by a joke.
+- Never: violence as humour, sexual assault jokes, dehumanising stereotypes, or the real
+  suffering of incarceration as a punchline. Inmates and officers are people first.
+- People and place names in the docs are placeholders until the decision log says otherwise.
+
+## Engineering rules
+
+- **Rules never import rendering.** `src/core` and `src/sim` are pure, deterministic
+  TypeScript with no three.js and no DOM. `src/world`, `src/ui` and `src/audio` read state
+  and react to events; they never decide outcomes.
+- **Content is data.** People, items, activities, destinations, dig sites and lines live in
+  typed tables under `src/content`. Adding content should not require new logic.
+- **No `Math.random` in rules.** Use the seeded generator so every outcome is reproducible.
+- **Saves are sacred.** Any change to the shape of `GameState` bumps the save version and
+  ships with a migration and a fixture test of the previous version. A save is never
+  silently dropped. Imported saves are untrusted input and are validated.
+- **Dependencies:** `three` at runtime and nothing else without a stated reason.
+- **Budgets are in `docs/ARCHITECTURE.md`** and apply to every scene. iPhone Safari is the
+  reference device: one-thumb portrait play, 44 pt targets, safe areas, audio only after a
+  tap, pixel ratio capped at 2.
+- **Art is held to `docs/ART_DIRECTION.md`** once it exists. Do not introduce a colour,
+  material or shape language outside it. Generated assets go in this repository's own asset
+  folders with their source recorded.
+
+## How work ships
+
+1. Work happens on a feature branch and reaches `main` only through a pull request.
+2. Before a pull request is merged: unit tests pass; the real build has been driven through
+   the affected part of the loop in a browser at phone and desktop sizes with no console
+   errors; screenshots have been opened and judged against the art direction; budgets have
+   been measured.
+3. Every pull request says what was verified and how, what was not, and what only a person
+   on a real iPhone can confirm. Never report a score, test or check that was not run.
+4. After merge, give the owner the live URL. The owner reviews by playing the live build.
+5. Passing checks do not mean the game is fun. Pass the playtest questions in
+   `docs/VERTICAL_SLICE.md` to the owner and wait for the answers before building on top.
+6. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed
+   first and recorded in the decision log in `docs/ASSESSMENT.md` once approved.
+
+## Standard
+
+The owner's bar is high and specific: impeccable taste, a critical eye, and judgement of the
+finished experience rather than the feature list. Fewer things, finished properly. If
+something looks or feels generic, it is not done.
