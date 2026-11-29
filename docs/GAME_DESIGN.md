@@ -1,12 +1,13 @@
-# OFFENDER: Game Design
+# offender: Game Design
 
 The living design. It describes the game as currently intended, at the size of the vertical
 slice, with notes on where each system grows. The original brief is
 [`MASTER_PROMPT.md`](MASTER_PROMPT.md); the reasoning behind the choices here is in
 [`ASSESSMENT.md`](ASSESSMENT.md).
 
-**Status:** proposed in Phase 0, pending approval. Names of people and places are
-placeholders.
+**Status:** approved with refinements on 2026-11-29 (decision log in `ASSESSMENT.md`, section
+7). The camera and the look are still being chosen. Names of people and places are
+placeholders; the working title is **offender**, in lower case.
 
 ---
 
@@ -21,10 +22,25 @@ with a souvenir and a slightly longer sentence.
 
 ## 2. Pillars
 
+### What the game is made of (the owner's four)
+
+| Pillar | What it gives the game |
+|---|---|
+| *The Shawshank Redemption* | Humanity, friendship, institutional familiarity, and finding meaning within confinement. |
+| *Prison Break* | Ingenuity, secrets, discovery, and the satisfaction of preparation. |
+| Cozy life simulation | Routine, relationships, personalization and belonging. |
+| Timed freedom runs | Exploration, excitement and temporary freedom. |
+
+**The central emotional objective: players genuinely look forward to both leaving prison and
+returning to it.** Every design decision is tested against that sentence.
+
+### How the design honours them
+
 1. **Home is inside.** The cell, the block and the people in it are what the player owns and
    returns to. Nothing is ever taken away.
-2. **Out for something, back with something.** Every trip has a reason, and every return
-   changes the prison a little.
+2. **Out for something, back with something.** A trip can have a reason, and every return
+   changes the prison a little. The reason is the player's to choose: a friend's wish, a
+   secret to chase, a thing he has always wanted to try, or nothing but the afternoon.
 3. **One clock.** Time presses only during an afternoon out. Inside, the player sets the
    pace.
 4. **The world was always bigger.** Familiar places gain meaning. The map grows inward and
@@ -52,7 +68,15 @@ with a souvenir and a slightly longer sentence.
 A full turn of the loop takes about three in-game days and one afternoon out: roughly
 fifteen to twenty minutes once the player knows the game.
 
-## 4. Time
+## 4. Camera
+
+Not yet chosen. The condition set by the owner: the player should feel they inhabit Norman and
+his surroundings, not that they manage a miniature prison. Four distances are under
+consideration in [`VISUAL_EXPLORATION.md`](VISUAL_EXPLORATION.md). The working suggestion is a
+camera that stays close behind him wherever there is room, rises only as far as a small room
+forces it to, moves in for conversations, and pulls right back only for a map.
+
+## 5. Time
 
 ### Inside: blocks
 
@@ -73,7 +97,7 @@ An afternoon is a real-time clock, about four minutes at the start, shown as the
 the sky. It never pauses for walking. It does pause for menus the player did not choose to
 open (a first-time tutorial card, the system pause).
 
-## 5. Inside: the visible prison
+## 6. Inside: the visible prison
 
 **Mossgate Correctional, C Block.** One tier of six cells, the yard, the laundry, the
 commissary window. Small enough to know by heart within ten minutes.
@@ -118,7 +142,7 @@ the dig and above all from outside.
 The cell also holds the three objects the player uses most: the **board** (planning), the
 **Book of Freedom** (on the shelf) and the **newspaper** (under the door after each return).
 
-## 6. Inside: the hidden prison
+## 7. Inside: the hidden prison
 
 **The Undercroft.** Beneath the laundry, reached through a drain cover behind the third
 dryer that Bobbin has been standing in front of for eleven years. One lantern-lit room where
@@ -138,7 +162,7 @@ nights of work breaks through to a storm culvert, which is the first **route**.
 Rules that keep this from becoming a grind: every site is finite and hand-authored, every
 site ends in a discovery, nothing dug up is a crafting resource, and progress is never lost.
 
-## 7. Preparing
+## 8. Preparing
 
 The board in the cell shows what the player knows as cards and string: routes, covers,
 rumours, wishes, what is on in town.
@@ -148,6 +172,8 @@ A trip needs:
 - **A route.** In the slice, the culvert. Found once, kept forever.
 - **A cover.** Someone to answer for you at the count. Walt will do it as a friend. Teaspoon
   will do it for a price. Later, other ways.
+- **A wish, optional.** Carrying one is a choice, never a requirement. Plenty of afternoons
+  are just afternoons.
 - **Extras, optional, each making the afternoon better.** A civilian jacket (a longer clock:
   he blends in). Pocket money (more he can do). A tip from someone who knows what is on in
   town today (starts a special event).
@@ -155,7 +181,7 @@ A trip needs:
 Requirements can be gathered in any order and most have two sources. After a return, the
 route is watched for a day or two.
 
-## 8. Outside: the freedom run
+## 9. Outside: the freedom run
 
 **Lower Mossgate: Main Street and the pond.** One street, one small park. Brighter, wider,
 louder, and the camera pulls back to show it.
@@ -176,6 +202,12 @@ louder, and the camera pulls back to show it.
 
 A single afternoon cannot fit more than about half of this. That is the design: the player
 leaves wanting to come back.
+
+**An afternoon is not an errand.** At most one wish can be carried, and carrying one never
+takes more than a part of the clock. The town also holds things nobody asked for: small
+secrets (a shortcut, a shop that is only open on market day, a bench with a view), things to
+find by wandering, and pleasures that are simply his. A run spent entirely on himself is as
+valid, and as well rewarded in the Book, as one spent on a friend.
 
 Each activity is a small tactile interaction of five to twenty seconds, built from a handful
 of shared kinds (savour, flick, follow, choose) so the set can grow cheaply. The first time
@@ -198,7 +230,7 @@ souvenirs, what the File now says, the new sentence. It ends:
 > **BACK IN THE SLAMMER!**
 > What a lovely afternoon.
 
-## 9. Returning
+## 10. Returning
 
 He wakes in his cell with everything he had. There is a newspaper under the door: The
 Nightingale struck again yesterday, in another city, during the exact hours Norman was at the
@@ -206,7 +238,7 @@ pond. Nobody finds this persuasive. New souvenirs wait to be placed. Friends ask
 wishes are delivered in person, and those conversations are where the game is allowed to be
 sincere.
 
-## 10. Records
+## 11. Records
 
 - **The Book of Freedom.** A scrapbook: afternoons out, time free in total, longest
   afternoon, places, things done (first times marked), souvenirs. Things not yet done are
@@ -215,7 +247,7 @@ sincere.
   which changes how inmates greet him, what the market will sell him and who will cover for
   him. Feeds the sentence counter, which only goes up.
 
-## 11. What is never in this game
+## 12. What is never in this game
 
 - A fail state, a game over, or a loss of money, things or friendship as punishment.
 - Violence, threat or pursuit as a mechanic. Nobody runs. Nobody is chased.
@@ -223,9 +255,11 @@ sincere.
 - Realistic security, tools or escape technique. Everything about getting out is fiction.
 - Jokes at the expense of real incarceration, or characters reduced to prison stereotypes.
 
-## 12. Writing
+## 13. Writing
 
 Short lines. Plain words. People say less than they mean. Norman is polite, literal and
 pleased by small things; he never does a bit. The institution speaks in forms and notices.
+The joke is always on absurd institutional bureaucracy (its forms, its conclusions, its
+arithmetic), never on the suffering of the people it holds.
 Comedy comes from the gap between what happened and what was written down about it. One
 sincere moment is worth more than three jokes, and should not be followed by one.

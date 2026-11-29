@@ -1,11 +1,11 @@
-# OFFENDER: Initial Assessment
+# offender: Initial Assessment
 
 Phase 0 deliverable. Written before any code exists, against the brief in
 [`MASTER_PROMPT.md`](MASTER_PROMPT.md). Nothing here is built yet.
 
-**Status of this document:** proposed. Sections 5 and 6 list what needs a yes or no from the
-creative owner. Once answered, the answers are recorded in section 7 and this document stops
-changing; the living design is [`GAME_DESIGN.md`](GAME_DESIGN.md).
+**Status of this document:** approved with refinements on 2026-11-29. The answers are in
+section 7. Sections 1 to 6 are kept as written at the time; where an answer changed a proposal,
+section 7 wins. The living design is [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
 ---
 
@@ -193,7 +193,27 @@ Recommended answer first in each case.
 
 ## 7. Decision log
 
-*Empty. Answers are recorded here with their date once given.*
+### 2026-11-29: the plan, approved with refinements
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Scope and order | **Approved**: the reduced vertical slice, built risk-first. |
+| 2 | Camera | **Explore, with a condition.** The diorama camera may be explored, but the game must feel like inhabiting a character and his surroundings, not managing a miniature prison. The visual exploration must show several camera distances. The camera is chosen with the look (see `VISUAL_EXPLORATION.md`). |
+| 3 | Four-block day | **Approved.** |
+| 4 | Wishes | **Approved, with a limit.** Wishes are the heart of the loop but not every freedom run is a delivery. Players must also be free to explore, find secrets, follow their own interests or simply enjoy being out. |
+| 5 | The File and the sentence counter | **Approved.** The humour targets absurd institutional bureaucracy, never the suffering of incarcerated people. |
+| 6 | Slot-based cell, close-up digging | **Approved** as part of the reduced slice. |
+| 7 | Cuts and deferrals | **Approved.** |
+| 8 | Technical approach | **Approved**: TypeScript, Vite, Three.js, static, saves on the device, Vercel. |
+| 9 | Working names | The working title is **offender**, written in lower case. Other names remain placeholders. |
+| 10 | The look | In progress: eight looks and four camera distances are presented at `/look/`. Three first-screen designs and app icon options follow the pick. No gameplay is built before the visual direction is approved. |
+| 11 | Repository workflow | **Approved**: `main` created from the documentation commit; one pull request per phase with a preview deployment; Vercel project created after inspecting the account. |
+| 12 | Small product decisions | Anonymous, privacy-conscious visit counts: **yes**. Subtle "by HaveAnApp" credit linking to https://haveanapp.com: **yes**. No paid services. |
+
+Reusable escape routes (5.5) were also approved explicitly.
+
+The owner restated the creative pillars and the central emotional objective; they are recorded
+at the top of [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
 ## 8. Risks
 

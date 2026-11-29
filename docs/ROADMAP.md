@@ -1,6 +1,7 @@
-# OFFENDER: Roadmap
+# offender: Roadmap
 
-**Current phase: 0 (foundation). Nothing is built. Waiting for approval of the plan.**
+**Current phase: 0.5 (the look). The plan is approved. No game code exists. Waiting for the
+owner to pick a look and a camera at `/look/`.**
 
 Each phase is one pull request into `main`, merged after verification, with a live URL to
 play. Each phase ends with something a person can judge on a phone, and the next phase does
@@ -14,14 +15,16 @@ The order is risk-first: the things most likely to sink the game are proven earl
 
 Assessment, design, architecture, slice definition, project rules. No code.
 
-**Done when:** the decisions in [`ASSESSMENT.md`](ASSESSMENT.md) section 6 are answered.
+**Done.** Approved with refinements on 2026-11-29; see the decision log in
+[`ASSESSMENT.md`](ASSESSMENT.md), section 7.
 
 ## Phase 0.5: The look
 
 Before any game code. Two picks, both yours:
 
-1. **Style.** Six to eight renderings of the same key scene (Norman in his cell, evening
-   light) in genuinely different styles.
+1. **Style and camera.** Eight renderings of the same key scene (Norman in his cell, evening
+   light) in genuinely different styles, and the same scene from four camera distances.
+   *Presented; awaiting the pick.* See [`VISUAL_EXPLORATION.md`](VISUAL_EXPLORATION.md).
 2. **Design.** Three designs of the real first screen in the chosen style, at phone and
    desktop sizes, each with a frame of play and app icon options.
 
@@ -103,6 +106,8 @@ slice has been played.
 
 ## Working agreement
 
+- `main` is the production branch. Vercel (team HaveAnApp, project `offender`) serves it and
+  builds a preview for every pull request.
 - One pull request per phase, larger phases split where a part is independently playable.
 - Every pull request states what was verified and how, what was not, and what needs a human.
 - A live URL with every merge.

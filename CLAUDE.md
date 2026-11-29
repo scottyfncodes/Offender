@@ -1,4 +1,4 @@
-# OFFENDER
+# offender
 
 *Wrong guy. Right attitude.*
 
@@ -6,6 +6,11 @@ A cozy prison life sim in stylized 3D for the browser. A decent man, jailed for 
 double's crimes, builds a comfortable life inside and slips out now and then for one timed
 afternoon of ordinary pleasures before being politely recaptured. Prison is home. Getting
 out is the adventure. Getting caught is the punchline and the way home.
+
+The working title is **offender**, written in lower case everywhere it appears as a name.
+
+**The one test for every decision:** players should genuinely look forward to both leaving
+prison and returning to it.
 
 ## Where things stand
 
@@ -20,6 +25,8 @@ Do not assume a system exists because a document describes it.
 | `docs/ARCHITECTURE.md` | Stack, code layout, state model, budgets. Describes what is built once code exists. |
 | `docs/VERTICAL_SLICE.md` | Slice contents and the acceptance criteria every release is measured against. |
 | `docs/ROADMAP.md` | Phases, their order, and what the owner checks at the end of each. |
+| `docs/VISUAL_EXPLORATION.md` | The looks and camera distances under consideration, and the pick once made. |
+| `tools/look-study/` | The rig that rendered the exploration. Not part of the game. |
 
 ## Design rules that do not bend
 
@@ -34,20 +41,25 @@ was asked for in passing; raise it instead of building it.
    is timed.
 4. **Urgency comes from appetite, not threat.** Nobody is chased. Nothing is frightening.
 5. **He goes out for something and comes back with something.** A system on one side of the
-   wall must give something to the other side, or it does not belong.
+   wall must give something to the other side, or it does not belong. But a freedom run is
+   never only an errand: wishes are optional, and exploring, finding secrets or simply being
+   outside must always be a complete way to spend an afternoon.
 6. **The world deepens before it widens.** Prefer a new meaning for an existing place over a
    new place.
 7. **The player is clever; Norman is lucky to have them.** His obliviousness is never the
    reason a puzzle is solved, and never the butt of the joke.
 8. **Everything about escaping is fiction.** No real security systems, tools or techniques.
-9. **Every system feeds the loop** (live, discover, prepare, escape, experience, return,
+9. **The player inhabits Norman.** The camera stays with him. The game must never feel like
+   managing a miniature prison from above.
+10. **Every system feeds the loop** (live, discover, prepare, escape, experience, return,
    grow). If it does not, it is not built.
 
 ## Tone
 
 - Deadpan. The world is sincere, the situation is absurd, nobody winks.
 - Short lines, plain words. People say less than they mean.
-- Comedy lives in the gap between what happened and what was written down about it.
+- Comedy lives in the gap between what happened and what was written down about it. Its
+  target is absurd institutional bureaucracy, never the suffering of incarcerated people.
 - A sincere moment is not followed by a joke.
 - Never: violence as humour, sexual assault jokes, dehumanising stereotypes, or the real
   suffering of incarceration as a punchline. Inmates and officers are people first.
@@ -74,7 +86,9 @@ was asked for in passing; raise it instead of building it.
 
 ## How work ships
 
-1. Work happens on a feature branch and reaches `main` only through a pull request.
+1. Work happens on a feature branch and reaches `main` only through a pull request. Vercel
+   (team HaveAnApp, project `offender`) builds a preview for each pull request and serves
+   production from `main`.
 2. Before a pull request is merged: unit tests pass; the real build has been driven through
    the affected part of the loop in a browser at phone and desktop sizes with no console
    errors; screenshots have been opened and judged against the art direction; budgets have
@@ -82,9 +96,12 @@ was asked for in passing; raise it instead of building it.
 3. Every pull request says what was verified and how, what was not, and what only a person
    on a real iPhone can confirm. Never report a score, test or check that was not run.
 4. After merge, give the owner the live URL. The owner reviews by playing the live build.
-5. Passing checks do not mean the game is fun. Pass the playtest questions in
+   Approved for the product: anonymous, cookieless visit counts, and a subtle "by HaveAnApp"
+   credit linking to https://haveanapp.com.
+5. No gameplay is implemented until the owner has approved the visual direction.
+6. Passing checks do not mean the game is fun. Pass the playtest questions in
    `docs/VERTICAL_SLICE.md` to the owner and wait for the answers before building on top.
-6. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed
+7. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed
    first and recorded in the decision log in `docs/ASSESSMENT.md` once approved.
 
 ## Standard
