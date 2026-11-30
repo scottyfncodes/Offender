@@ -71,14 +71,21 @@ export class Sound {
 
   setScene(time: TimeOfDay, radioOn: boolean): void { this.time = time; this.radioOn = radioOn; }
 
+  /** Moves a level toward a target, but only tells the audio thread when the target has really changed: a new automation event every frame for every level is work for nothing. */
+  private aims = [NaN, NaN, NaN, NaN];
+  private toward(k: number, p: AudioParam, v: number, t: number, tc: number): void {
+    if (Math.abs(v - this.aims[k]) < 0.002) return;
+    this.aims[k] = v; p.setTargetAtTime(v, t, tc);
+  }
+
   /** Called every frame with where he is, so the mix follows him. */
   update(dt: number, inCorridor: boolean, nearWindow: number, nearRadio: number): void {
     const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime;
     const night = this.time === 'night';
-    this.room.gain.setTargetAtTime(inCorridor ? 0.085 : 0.055, t, 0.4);
-    this.hum.gain.setTargetAtTime((inCorridor ? 0.018 : 0.005) * (night ? 0.5 : 1), t, 0.5);
-    this.outside.gain.setTargetAtTime(inCorridor ? 0.25 : 0.35 + 0.65 * nearWindow, t, 0.4);
-    this.radio.gain.setTargetAtTime(this.radioOn ? 0.1 + 0.5 * nearRadio : 0, t, 0.3);
+    this.toward(0, this.room.gain, inCorridor ? 0.085 : 0.055, t, 0.4);
+    this.toward(1, this.hum.gain, (inCorridor ? 0.018 : 0.005) * (night ? 0.5 : 1), t, 0.5);
+    this.toward(2, this.outside.gain, inCorridor ? 0.25 : 0.35 + 0.65 * nearWindow, t, 0.4);
+    this.toward(3, this.radio.gain, this.radioOn ? 0.1 + 0.5 * nearRadio : 0, t, 0.3);
     this.nextOutside -= dt;
     if (this.nextOutside <= 0) {
       if (this.time === 'morning') {                                  // sparrows on the wall

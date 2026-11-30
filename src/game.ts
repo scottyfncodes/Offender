@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { GameState } from './core/state';
 import { save, Store } from './core/save';
-import { step, Body, FEEL } from './sim/move';
+import { step, steer, Body, FEEL } from './sim/move';
 import { act as doAct, Effect } from './sim/act';
-import { solids, doorOpen, inCell, DOYLE, WALT, WINDOW } from './content/layout';
+import { solids, portals, doorOpen, inCell, DOYLE, WALT, WINDOW } from './content/layout';
 import { nearby, Place } from './content/places';
 import * as L from './content/lines';
 import { buildSet, CellSet } from './world/set';
@@ -13,13 +13,16 @@ import { makeNorman, makeDoyle, makeWalt, animate, gesture, Puppet } from './wor
 import { makeSkies } from './world/sky';
 import { makeLights, applyLight, Lights } from './world/light';
 import { Director } from './world/camera';
+import { Pacer } from './world/pacer';
 import { Input } from './input/input';
 import { Sound } from './audio/audio';
 import { Hud } from './ui/hud';
 import { gazette, book } from './ui/documents';
+import { Diagnostics, perfOptions } from './ui/diagnostics';
 
 type Mode = 'play' | 'talk' | 'doc' | 'look' | 'rest' | 'pause';
 const CUT = ['front', 'door', 'ceiling', 'corrCeil'];
+const ROT = new Set([3, 6, 7, 8, 9, 10, 11, 13, 14, 17]);           // which of the shadow signature's values are angles
 const damp = (a: number, b: number, rate: number, dt: number) => a + (b - a) * (1 - Math.exp(-rate * dt));
 const turn = (a: number, b: number, max: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + Math.max(-max, Math.min(max, d)); };
 
@@ -27,27 +30,34 @@ export class Game {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private set: CellSet; private lights: Lights;
   private skies = makeSkies(); private director = new Director();
   private norman: Puppet; private doyle: Puppet; private walt: Puppet;
-  private body: Body; private mode: Mode = 'play'; private before: Mode = 'play';
+  private body: Body; private mode_: Mode = 'play'; private before: Mode = 'play';
   private place: Place | null = null; private face: { x: number; z: number } | null = null; private other: { x: number; y: number; z: number } | null = null;
   private basis = { x: 0, z: -1 }; private held = false; private lookSince = 0;
   private raf = 0; private last = 0; private running = false; private saveIn = 2; private moved = false;
-  private ratio: number; private readonly maxRatio: number; private slow = 0; private fast = 0; private frame = 16; private doorX = 0; private perk = 0; private tiptoe = 0; private resizeDue = false;
+  private ratio: number; private pacer: Pacer; private diag: Diagnostics | null = null; private frame = 16; private drewLast = true; private doorX = 0;
+  private shadowNow = new Float32Array(20); private shadowThen = new Float32Array(20).fill(NaN); private shadowForce = true; private shadowFrames = 0; private shadowDrawn = 0; private perk = 0; private tiptoe = 0; private resizeDue = false;
 
   constructor(private canvas: HTMLCanvasElement, private state: GameState, private store: Store, private hud: Hud, private input: Input, private sound: Sound, private onLeave: () => void) {
     const coarse = matchMedia('(pointer: coarse)').matches;
-    this.maxRatio = Math.min(devicePixelRatio || 1, 2); this.ratio = this.maxRatio;
+    const perf = perfOptions(location.search);
+    this.pacer = new Pacer(Math.min(devicePixelRatio || 1, 2), perf && (perf.ratio || perf.every) ? { ratio: perf.ratio, every: perf.every } : null);
+    this.ratio = this.pacer.ratio;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.NeutralToneMapping;          // keeps the palette's own colours; filmic curves grey them
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;                    // the set is still: the sun's shadows are redrawn only when something in them moves
     this.set = buildSet(this.skies[state.time]); this.scene.add(this.set.root);
     this.lights = makeLights(this.scene, coarse ? 1024 : 2048);
     this.norman = makeNorman(); this.doyle = makeDoyle(); this.walt = makeWalt();
+    for (const p of [this.doyle, this.walt]) p.root.traverse(o => { o.castShadow = false; });   // they stand where the sun never reaches
     this.doyle.root.position.set(DOYLE.x, 0, DOYLE.z); this.doyle.root.rotation.y = DOYLE.yaw;
     this.walt.root.position.set(WALT.x, -0.13, WALT.z); this.walt.root.rotation.y = WALT.yaw;
     this.scene.add(this.norman.root, this.doyle.root, this.walt.root);
     this.body = { x: state.norman.x, z: state.norman.z, vx: 0, vz: 0, yaw: state.norman.yaw };
     this.doorX = doorOpen(state) ? 1.02 : 0;
     this.relight();
+    this.prewarm();
+    if (perf) this.diag = new Diagnostics(() => this.perfSource(), perf);
 
     input.onAct = () => this.act();
     input.onBack = () => this.back();
@@ -61,6 +71,10 @@ export class Game {
     (window as any).__game = this.debug();
   }
 
+  /** What he is doing. Input follows it at once, not at the next frame, so a drag begun the moment a paper is put down is not lost. */
+  private get mode(): Mode { return this.mode_; }
+  private set mode(m: Mode) { this.mode_ = m; this.input.enabled = m === 'play' || m === 'look'; }
+
   // ---------------------------------------------------------------- starting and stopping
   start(firstTime: boolean): void {
     this.running = true; this.last = 0; this.director.snap();
@@ -68,7 +82,7 @@ export class Game {
     this.sound.setScene(this.state.time, this.state.cell.radioOn);
     this.hud.showHint(matchMedia('(pointer: coarse)').matches ? 'Drag anywhere to walk' : 'W A S D to walk · E to act');
     if (firstTime) setTimeout(() => this.hud.say(L.WELCOME), 1600);
-    this.update(1 / 60); this.renderer.render(this.scene, this.director.cam);      // the first picture is made while the screen is still dark
+    this.update(1 / 60); this.draw();                                               // the first picture is made while the screen is still dark
     this.raf = requestAnimationFrame(this.tick);
   }
   stop(): void { this.running = false; cancelAnimationFrame(this.raf); this.persist(); this.input.clear(); }
@@ -79,7 +93,7 @@ export class Game {
     this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false);
   }
   private relight(): void {
-    const s = this.set;
+    const s = this.set; this.shadowForce = true;
     applyLight(this.lights, this.state.time, this.state.cell.lampOn, this.renderer, this.scene,
       { sky: s.sky.material, lampGlow: s.lampGlow.material, corridorGlow: s.corridorGlow, waltGlow: s.waltGlow, endGlow: s.endGlow }, this.skies);
   }
@@ -146,11 +160,52 @@ export class Game {
   private tick = (now: number): void => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.tick);
+    const t0 = performance.now();
+    // Behind a document or the pause menu the picture is dimmed and still: keep the world ticking, stop drawing it.
+    if ((this.mode === 'doc' || this.mode === 'pause') && !this.resizeDue) {
+      const raw = this.last ? (now - this.last) / 1000 : 1 / 60; this.last = now;
+      this.update(Math.min(raw, 0.25)); this.pacer.hold(now); this.diag?.hold(); this.drewLast = false;
+      return;
+    }
+    if (!this.pacer.frame(now)) { this.diag?.frame(now, 0, false); return; }        // at half rate, every other frame is left alone
     const raw = this.last ? (now - this.last) / 1000 : 1 / 60; this.last = now;
     const dt = Math.min(raw, 0.25);                 // a slow frame is still the same length of time: he never walks in slow motion
+    if (this.pacer.ratio !== this.ratio) { this.ratio = this.pacer.ratio; this.resizeDue = true; }
     if (this.resizeDue) { this.resizeDue = false; this.fit(); }      // resizing clears the picture, so it is done just before drawing, never after
-    this.update(dt); this.renderer.render(this.scene, this.director.cam); this.tune(raw);
+    this.update(dt); this.draw();
+    if (this.drewLast) this.frame += (raw * 1000 - this.frame) * 0.06;
+    this.drewLast = true;
+    this.diag?.frame(now, performance.now() - t0, true);
   };
+
+  private draw(): void {
+    this.shadowFrames++;
+    if (this.shadowDirty()) { this.renderer.shadowMap.needsUpdate = true; this.shadowDrawn++; }
+    if (this.diag) { this.renderer.info.autoReset = false; this.renderer.info.reset(); }   // count the shadow pass too
+    this.renderer.render(this.scene, this.director.cam);
+  }
+
+  /** Has anything that throws a shadow in the sunlight moved since the shadows were last drawn? Breathing does not count. */
+  private shadowDirty(): boolean {
+    const n = this.norman, v = this.shadowNow, w = this.shadowThen; let i = 0;
+    v[i++] = n.root.position.x; v[i++] = n.root.position.y; v[i++] = n.root.position.z; v[i++] = n.root.rotation.y;
+    v[i++] = n.body.position.x; v[i++] = n.body.position.y; v[i++] = n.body.rotation.z; v[i++] = n.torso.rotation.x;
+    v[i++] = n.head.rotation.x; v[i++] = n.head.rotation.y; v[i++] = n.head.rotation.z; v[i++] = n.arms.rotation.x; v[i++] = n.arms.position.z;
+    v[i++] = n.legL?.rotation.x ?? 0; v[i++] = n.legR?.rotation.x ?? 0;
+    v[i++] = this.set.door.position.x; v[i++] = this.set.plant.scale.x; v[i++] = this.set.plant.rotation.z;   // the radio is out of the sun
+    // A texel of the shadow map is about 1.6 cm. Under 3 mm of movement, or a hundredth of a radian, nobody could see the difference.
+    let moved = this.shadowForce;
+    for (let k = 0; k < i && !moved; k++) if (!(Math.abs(v[k] - w[k]) <= (ROT.has(k) ? 0.01 : 0.003))) moved = true;
+    if (moved) { w.set(v); this.shadowForce = false; }
+    return moved;
+  }
+
+  /** Every combination of lights the room can be in is compiled now, behind the dark, so switching the lamp never stalls a frame. */
+  private prewarm(): void {
+    const { lamp, fill } = this.lights, was = [lamp.visible, fill.visible];
+    for (const [a, b] of [[true, true], [false, true], [false, false]]) { lamp.visible = a; fill.visible = b; this.renderer.compile(this.scene, this.director.cam); }
+    lamp.visible = was[0]; fill.visible = was[1];
+  }
 
   private update(dt: number): void {
     const s = this.state, inp = this.input;
@@ -161,6 +216,7 @@ export class Game {
     if (this.mode === 'play' && pushing) {
       if (!this.held) { this.basis = this.director.forward(); this.held = true; }          // "up" keeps its meaning for as long as the stick is held
       ix = -this.basis.z * inp.x + this.basis.x * inp.y; iz = this.basis.x * inp.x + this.basis.z * inp.y;
+      ({ x: ix, z: iz } = steer(this.body, ix, iz, portals(s)));                         // a doorway he is heading for, he goes through
       this.face = null;
       if (!this.moved) { this.moved = true; this.hud.showHint(null); }
     } else this.held = false;
@@ -182,7 +238,9 @@ export class Game {
     n.root.position.set(b.x, this.tiptoe * 0.07, b.z); n.root.rotation.y = b.yaw;
     const nd = Math.hypot(b.x - DOYLE.x, b.z - DOYLE.z), nw = Math.hypot(b.x - WALT.x, b.z - WALT.z);
     const interest = this.other ?? (place ? { x: place.lookX, y: place.lookY, z: place.lookZ } : nd < 3 ? { x: DOYLE.x, y: 1.5, z: DOYLE.z } : null);
-    if (animate(n, dt, { speed, look: interest, still: this.mode !== 'play' && this.mode !== 'look' })) this.sound.step(!cell);
+    let lead = 0;
+    if (ix || iz) { lead = Math.atan2(ix, iz) - b.yaw; while (lead > Math.PI) lead -= Math.PI * 2; while (lead < -Math.PI) lead += Math.PI * 2; }
+    if (animate(n, dt, { speed, look: interest, still: this.mode !== 'play' && this.mode !== 'look', lead })) this.sound.step(!cell);
     const head = { x: b.x, y: 1.5, z: b.z };
     animate(this.doyle, dt, { speed: 0, look: nd < 3.2 ? head : null, still: true });
     animate(this.walt, dt, { speed: 0, look: nw < 3.4 && !cell ? head : null, still: true });
@@ -207,19 +265,18 @@ export class Game {
     this.saveIn -= dt; if (this.saveIn <= 0) { this.saveIn = 3; if (this.mode === 'play') this.persist(); }
   }
 
-  /** Keeps it smooth: if the device is struggling, draw fewer pixels before dropping frames. */
-  private tune(raw: number): void {
-    this.frame += (raw * 1000 - this.frame) * 0.06;
-    if (this.frame > 21) { this.slow += raw; this.fast = 0; } else if (this.frame < 14) { this.fast += raw; this.slow = 0; } else { this.slow = this.fast = 0; }
-    if (this.slow > 1.5 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.25); this.slow = 0; this.resize(); }
-    else if (this.fast > 6 && this.ratio < this.maxRatio) { this.ratio = Math.min(this.maxRatio, this.ratio + 0.25); this.fast = 0; this.resize(); }
+  private perfSource() {
+    const r = this.renderer, gl = r.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), p = this.pacer;
+    return { ratio: p.ratio, every: p.every, level: p.level, levels: p.levels.length, vsync: p.vsync, width: gl.drawingBufferWidth, height: gl.drawingBufferHeight,
+      draws: r.info.render.calls, triangles: r.info.render.triangles, programs: r.info.programs?.length ?? 0, geometries: r.info.memory.geometries, textures: r.info.memory.textures,
+      shadowShare: this.shadowDrawn / Math.max(1, this.shadowFrames), gpu: ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown', drawn: p.drawn, late: p.late };
   }
 
   private debug() {
     const g = this;
     return {
       get ready() { return g.running; }, get state() { return g.state; }, get mode() { return g.mode; }, get shot() { return g.director.shot; },
-      get body() { return g.body; }, get place() { return g.place?.id ?? null; }, get frameMs() { return g.frame; }, get ratio() { return g.ratio; },
+      get body() { return g.body; }, get place() { return g.place?.id ?? null; }, get frameMs() { return g.frame; }, get ratio() { return g.ratio; }, get perf() { return g.diag?.report() ?? null; },
       get calls() { return g.renderer.info.render.calls; }, get triangles() { return g.renderer.info.render.triangles; },
       teleport(x: number, z: number, yaw = 0) { g.body = { x, z, vx: 0, vz: 0, yaw }; },
       act() { g.act(); },

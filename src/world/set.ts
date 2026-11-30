@@ -192,6 +192,10 @@ export function buildSet(skyMap: THREE.Texture): CellSet {
 
   const parts = b.build(root);
   for (const k of ['floor', 'corridor', 'opp', 'corrCeil', 'ceiling', 'sideCeil']) { const m = parts.get(k); if (m) m.castShadow = k !== 'floor' && k !== 'corridor'; }
+  // The sun only gets in by the window, and its patch of light is on the floor by z = 4.05 at the lowest
+  // (evening) sun. Nothing across the corridor or at its ends can stand in it, and the walls and ceilings
+  // already keep it out of everywhere else, so those parts need not be drawn into the shadow map.
+  for (const k of ['opp', 'walt', 'corrEnd']) { const m = parts.get(k); if (m) m.castShadow = false; }
 
   // ---- things that move or light up are their own objects
   const plant = new THREE.Group(); plant.position.set(0.18, WINDOW.y0, -1.62);

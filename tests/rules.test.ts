@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { initialState, SAVE_VERSION, GameState } from '../src/core/state';
 import { load, save, validate, SAVE_KEY, BACKUP_KEY, Store } from '../src/core/save';
-import { step, resolve, FEEL, Body } from '../src/sim/move';
-import { solids, doorOpen, CELL, CORRIDOR } from '../src/content/layout';
+import { step, steer, resolve, FEEL, Body } from '../src/sim/move';
+import { solids, portals, doorOpen, CELL, CORRIDOR } from '../src/content/layout';
 import { PLACES, nearby } from '../src/content/places';
 import { act, rest } from '../src/sim/act';
 
@@ -60,7 +60,7 @@ describe('movement', () => {
   const clear = (b: Body, boxes = day) => boxes.every(q => { const cx = Math.max(q.minX, Math.min(b.x, q.maxX)), cz = Math.max(q.minZ, Math.min(b.z, q.maxZ)); return Math.hypot(b.x - cx, b.z - cz) >= FEEL.radius - 1e-6; });
 
   it('reaches full speed within a quarter of a second and never exceeds it', () => {
-    let b = start(); for (let i = 0; i < 15; i++) b = step(b, 0, 1, 1 / 60, []);
+    let b = { ...start(), yaw: 0 }; for (let i = 0; i < 15; i++) b = step(b, 0, 1, 1 / 60, []);
     expect(Math.hypot(b.vx, b.vz)).toBeCloseTo(FEEL.maxSpeed, 3);
     for (let i = 0; i < 120; i++) { b = step(b, 0.7, 0.7, 1 / 60, []); expect(Math.hypot(b.vx, b.vz)).toBeLessThanOrEqual(FEEL.maxSpeed + 1e-6); }
   });
@@ -102,6 +102,40 @@ describe('movement', () => {
   it('is pushed out cleanly if he ever starts inside something', () => {
     const p = resolve(-0.85, -0.7, FEEL.radius, day);
     expect(clear({ ...start(), x: p.x, z: p.z })).toBe(true);
+  });
+  it('walks the way he faces: never sideways, never backwards, even while turning right round', () => {
+    for (const turn of [Math.PI / 2, Math.PI * 0.75, Math.PI]) {
+      let b: Body = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0 }; for (let i = 0; i < 60; i++) b = step(b, 0, 1, 1 / 60, []);
+      for (let i = 0; i < 60; i++) {
+        b = step(b, Math.sin(turn), Math.cos(turn), 1 / 60, []);
+        const sp = Math.hypot(b.vx, b.vz);
+        if (sp > 0.05) expect(Math.abs(Math.sin(b.yaw) * b.vz - Math.cos(b.yaw) * b.vx) / sp).toBeLessThan(0.01);   // velocity along his facing
+      }
+      expect(Math.hypot(b.vx, b.vz)).toBeCloseTo(FEEL.maxSpeed, 2);                // and he is back at full speed within a second
+    }
+  });
+  it('turns right round and is walking back at speed in well under half a second', () => {
+    let b: Body = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0 }; for (let i = 0; i < 60; i++) b = step(b, 0, 1, 1 / 60, []);
+    let t = 0; while (t < 2 && !(b.vz < -1.4)) { b = step(b, 0, -1, 1 / 60, []); t += 1 / 60; }
+    expect(t).toBeLessThan(0.4);
+  });
+  it('keeps his speed through a gentle curve', () => {
+    let b: Body = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0 }; for (let i = 0; i < 60; i++) b = step(b, 0, 1, 1 / 60, []);
+    for (let i = 0; i < 60; i++) { const a = i * 0.012; b = step(b, Math.sin(a), Math.cos(a), 1 / 60, []); }
+    expect(Math.hypot(b.vx, b.vz)).toBeGreaterThan(FEEL.maxSpeed * 0.97);
+  });
+  it('is guided through the cell door when the thumb is a little off, and not when he is not heading for it', () => {
+    const ps = portals({ time: 'morning' }); let ok = 0, n = 0;
+    for (let x = -0.7; x <= 0.8; x += 0.1) for (const off of [-20, -10, 0, 10, 20]) {
+      const a = off * Math.PI / 180, cross = x + Math.tan(a) * 1.1; if (cross < -0.6 || cross > 0.7) continue;   // aimed within 15 cm of the frame
+      let b: Body = { x, z: 0.7, vx: 0, vz: 0, yaw: 0 }; n++;
+      for (let i = 0; i < 180 && b.z < 2.2; i++) { const w = steer(b, Math.sin(a), Math.cos(a), ps); b = step(b, w.x, w.z, 1 / 60, day); }
+      if (b.z >= 2.2) ok++;
+    }
+    expect(ok).toBe(n);
+    expect(steer({ x: 1.0, z: 1.0 }, 1, 0, ps)).toEqual({ x: 1, z: 0 });              // walking along the bars: left alone
+    expect(steer({ x: 0.05, z: 1.0 }, 0, 1, ps)).toEqual({ x: 0, z: 1 });             // already clear: left alone
+    expect(steer({ x: 0.05, z: 1.0 }, 0, 1, portals({ time: 'night' }))).toEqual({ x: 0, z: 1 });   // the door is shut: nothing to guide him to
   });
   it('turns to face where he is going', () => {
     let b = start(); for (let i = 0; i < 40; i++) b = step(b, 1, 0, 1 / 60, []);
