@@ -284,6 +284,49 @@ What the pass found, measured or simulated here, against what is only a hypothes
 | The CSS film grain uses `mix-blend-mode: overlay` over the canvas, which may cost Safari a full-screen blend every frame. | Hypothesis | Not changed (it is part of the look). `?perf&lens=0` lets the next phone test measure it. |
 | The camera could flip between shots if he dithers in the doorway. | Hypothesis | Not changed: the camera scored 4/5 and the door assist keeps him moving through. |
 
+### 2026-11-30: second iPhone playtest, and the corridor camera
+
+| Area | Score |
+|---|---|
+| Movement naturalness | 4/5 |
+| Turning | 5/5 |
+| Responsiveness | 5/5 |
+| Doorways | 4/5 |
+| Performance | 4/5 (iPhone 17, Low Power Mode, `?perf` over 12 s: 59.3 fps, p50 17 ms, p95 18 ms, 1.5% late, no long frames, JS 1.3 ms, ratio 2) |
+| Visual consistency | 4/5 |
+
+| Decision | Answer |
+|---|---|
+| Locomotion refinement | **Accepted. Preserve it.** |
+| New complaint | The automatic camera pivot in the corridor can feel a little weird. |
+| Scope | **A surgical refinement of that pivot only.** No overhaul of the camera, movement, art direction or rendering; no speculative performance work. Sustained performance stays unverified. |
+
+Why it felt weird, measured in a new test (`tests/camera.test.ts`) that walks him east, turns him
+back west and watches the camera:
+
+| During the swing | Before | After |
+|---|---|---|
+| Closest the camera came to his head | 0.26–0.35 m: it went **through** him | 1.0–1.05 m |
+| Steepest look downward | 77–80°: a dive at the floor as it passed over him | 14–18° |
+| Furthest his head got from the middle of the frame | 75–86°: he left the frame | 15–16° |
+| Fastest the view turned | about 10,000°/s: a snap as it crossed him | about 200°/s |
+
+The cause: a change of side was a straight-line blend of the camera's position, and of the point
+it looked at, from one end of the corridor to the other. Both lines run through Norman, so
+halfway the camera was inside his head looking straight down, and the view flipped 180° in a
+frame.
+
+What changed, in `world/camera.ts` only:
+
+- The swing is an orbit round him (1.6 s, eased), on whichever side of him the corridor is
+  wider, with the arc shrunk evenly to fit between the walls. Halfway round it rises a touch,
+  widens a little and looks at him rather than at the far wall, so he stays whole in the frame.
+- If he turns back again mid-swing, it returns along the same arc.
+- If the side is decided while the camera is still arriving from another shot (leaving the
+  cell), it is folded into that one move instead of starting a second.
+- Unchanged: the framing either side at rest, when a swing starts (after 0.55 s of committed
+  walking the other way), and every other shot.
+
 ## 8. Risks
 
 | Risk | Likelihood | Impact | Mitigation |

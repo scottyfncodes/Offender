@@ -178,7 +178,7 @@ them (1.05 s, smoother-step). Within a shot it follows a fraction behind him.
 
 | Shot | When | Notes |
 |---|---|---|
-| `behind` | In the corridor | Keeps to the corridor's length and swings round once he has committed to walking the other way. |
+| `behind` | In the corridor | Keeps to the corridor's length and swings round once he has committed to walking the other way (0.55 s). The swing is a 1.6 s orbit round him, by the wider side, shrunk to fit the walls, looking at him halfway; never a straight line through him. |
 | `raised` | In the cell | Above the door; the cell front, door and ceilings step aside. Higher and wider on a tall phone. |
 | `talk` | In conversation | Over his shoulder, far enough to the side that his head frames the other person. |
 | `look` | At the window | His own view of the town, on tiptoe. |
