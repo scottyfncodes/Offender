@@ -48,6 +48,9 @@ export function applyLight(l: Lights, t: TimeOfDay, lampOn: boolean, renderer: T
   l.hemi.color.set(p.hemiSky); l.hemi.groundColor.set(p.hemiGround); l.hemi.intensity = p.hemi;
   l.lamp.color.set('#ffbe72'); l.lamp.intensity = lampOn ? p.lamp : 0;
   l.fill.color.set('#ffc98f'); l.fill.intensity = p.fill;
+  // A light at nothing still costs every pixel its sums. Taken out, the picture is the same and cheaper.
+  // (The shader for each count of lights is compiled up front; see Game.prewarm.)
+  l.lamp.visible = l.lamp.intensity > 0; l.fill.visible = l.fill.intensity > 0;
   for (const c of l.corridor) { c.color.set(p.corridorColor); c.intensity = p.corridor; }
   l.walt.color.set('#ffc27a'); l.walt.intensity = p.walt;
   renderer.toneMappingExposure = p.exposure;

@@ -21,6 +21,7 @@ export interface Puppet {
   // how he is carrying himself right now
   phase: number; moving: number; lean: number; leanV: number; headYaw: number; headPitch: number; blink: number; nextBlink: number;
   gesture: Gesture | null; gestureT: number; nextSip: number; shift: number; t: number;
+  yawWas: number; spin: number; feet: number;   // how fast he is turning, and how busy his feet are
 }
 
 const HY = 1.42, HZ = 0.012, HIP = 0.74, NECK = 1.24, SHOULDER = 1.13;
@@ -117,7 +118,7 @@ function make(spec: Spec): Puppet {
   ab.build(arms);
 
   return { root, body, torso, head, arms, eyes, legL, legR, spec, phase: 0, moving: 0, lean: 0, leanV: 0, headYaw: 0, headPitch: 0,
-    blink: 0, nextBlink: 1 + spec.seed % 3, gesture: null, gestureT: 0, nextSip: 9 + spec.seed, shift: 0, t: spec.seed * 1.7 };
+    blink: 0, nextBlink: 1 + spec.seed % 3, gesture: null, gestureT: 0, nextSip: 9 + spec.seed, shift: 0, t: spec.seed * 1.7, yawWas: NaN, spin: 0, feet: 0 };
 }
 
 export const makeNorman = () => make({ pose: 'mug', hair: 'part', glasses: true, seed: 1,
@@ -137,6 +138,7 @@ export interface Drive {
   speed: number;                       // m/s over the ground
   look?: { x: number; y: number; z: number } | null;   // something in the world worth looking at
   still?: boolean;                     // in conversation or reading: no fidgets
+  lead?: number;                       // radians between where he faces and where he is about to go: the head gets there first
 }
 
 /** Moves a puppet's joints for this frame. Returns true on the frames a foot lands. */
@@ -146,15 +148,22 @@ export function animate(p: Puppet, dt: number, d: Drive): boolean {
   const target = Math.min(1, d.speed / FEEL.maxSpeed);
   p.moving = damp(p.moving, target, 14, dt);
   let step = false;
+  // how fast he is turning: a person turning on the spot steps round, he does not rotate like a turntable
+  const yaw = p.root.rotation.y;
+  if (dt > 0 && !Number.isNaN(p.yawWas)) { let dy = yaw - p.yawWas; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; p.spin = damp(p.spin, dy / dt, 18, dt); }
+  p.yawWas = yaw;
+  const turning = Math.min(1, Math.abs(p.spin) / 6);
 
-  // feet: small, quick, slippered steps; the rate follows the ground speed so they never slide
+  // feet: small, quick, slippered steps; the rate follows the ground speed so they never slide,
+  // and a turn on the spot is a few short shuffling steps of its own
   if (walking) {
     const before = p.phase;
-    p.phase += d.speed * dt * 6.6;
-    if (Math.floor(before / Math.PI) !== Math.floor(p.phase / Math.PI) && d.speed > 0.25) step = true;
-    const swing = Math.sin(p.phase) * 0.52 * p.moving;
+    p.feet = damp(p.feet, Math.max(p.moving, turning * 0.45), 16, dt);
+    p.phase += (d.speed + turning * 0.9) * dt * 6.6;
+    if (Math.floor(before / Math.PI) !== Math.floor(p.phase / Math.PI) && (d.speed > 0.25 || turning > 0.3)) step = true;
+    const swing = Math.sin(p.phase) * 0.52 * p.feet;
     p.legL!.rotation.x = swing; p.legR!.rotation.x = -swing;
-    if (p.moving < 0.02) p.phase = damp(p.phase, Math.round(p.phase / Math.PI) * Math.PI, 10, dt);   // feet come together when he stops
+    if (p.feet < 0.02) p.phase = damp(p.phase, Math.round(p.phase / Math.PI) * Math.PI, 10, dt);   // feet come together when he stops
   }
 
   // weight: a spring that leans into a start and rocks back on a stop
@@ -169,7 +178,8 @@ export function animate(p: Puppet, dt: number, d: Drive): boolean {
   p.shift = damp(p.shift, d.still || p.moving > 0.1 ? 0 : Math.sin(p.t * 0.31) * 0.03, 2, dt);         // shifts from foot to foot when idle
   p.body.position.y = HIP + bob - Math.abs(p.shift) * 0.1;
   p.body.position.x = p.shift * 0.5;
-  p.body.rotation.z = (walking ? Math.sin(p.phase) * 0.045 * p.moving : 0) + p.shift * 0.5;             // the waddle
+  p.body.rotation.z = (walking ? Math.sin(p.phase) * 0.045 * p.feet : 0) + p.shift * 0.5               // the waddle
+    - Math.max(-0.035, Math.min(0.035, p.spin * p.moving * 0.02));                                       // and a little weight into a turn
   p.torso.rotation.x = p.lean;
   p.torso.scale.set(1 + breath * 0.012, 1 + breath * 0.008, 1 + breath * 0.02);
 
@@ -199,11 +209,13 @@ export function animate(p: Puppet, dt: number, d: Drive): boolean {
     const dx = d.look.x - wp3.x, dy = d.look.y - (wp3.y + 0.16), dz = d.look.z - wp3.z, dist = Math.hypot(dx, dz);
     let a = Math.atan2(dx, dz) - yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
     if (Math.abs(a) < 1.9) { wy = Math.max(-1.05, Math.min(1.05, a)); wp = Math.max(-0.5, Math.min(0.55, -Math.atan2(dy, dist))); }
+  } else if (d.lead && Math.abs(d.lead) > 0.08) {
+    wy = Math.max(-0.75, Math.min(0.75, d.lead));                                 // he looks where he is turning before he gets there
   } else if (!d.still && p.moving < 0.1) {
     wy = Math.sin(p.t * 0.23 + p.spec.seed) * 0.5 * (Math.sin(p.t * 0.071) * 0.5 + 0.5);
     wp += Math.sin(p.t * 0.17) * 0.06;
   }
-  p.headYaw = damp(p.headYaw, wy, 5, dt); p.headPitch = damp(p.headPitch, wp, 5, dt);
+  p.headYaw = damp(p.headYaw, wy, d.lead && Math.abs(d.lead) > 0.08 ? 10 : 5, dt); p.headPitch = damp(p.headPitch, wp, 5, dt);
   p.head.rotation.set(p.headPitch + headX - p.torso.rotation.x * 0.7, p.headYaw, -p.body.rotation.z * 0.8);
 
   // eyes

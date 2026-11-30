@@ -79,6 +79,17 @@ manages a miniature prison. Framing and openness widen as his world does, so the
 itself carries his journey toward freedom. Rules in
 [`ART_DIRECTION.md`](ART_DIRECTION.md), section 6.
 
+### Moving him
+
+Refined 2026-11-30, after the first iPhone playtest (movement 3/5). He is moved like a person,
+not steered like a cursor: he walks the way he is facing, so he never slides sideways or
+backwards; a small change of direction is taken in his stride, a corner slows him, and a turn
+right round is a quick pivot on the spot with a few shuffling steps, his head turning first.
+Starting and stopping stay quick, and his top speed stays an unhurried slippered stroll. A
+doorway he is heading for takes care of itself: a thumb a little off the line is eased through
+the gap instead of catching the frame. The numbers are in [`ARCHITECTURE.md`](ARCHITECTURE.md),
+section 6.
+
 ## 5. Time
 
 ### Inside: blocks

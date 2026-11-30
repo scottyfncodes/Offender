@@ -1,6 +1,6 @@
 // Where things are, in metres. The cell is 2.6 by 3.4; the corridor runs east-west past its door.
 // Shared by the rules (what he can walk into) and the set (what is built there).
-import type { Box } from '../sim/move';
+import type { Box, Portal } from '../sim/move';
 import type { GameState } from '../core/state';
 
 export const CELL = { x0: -1.3, x1: 1.3, z0: -1.7, z1: 1.7, h: 2.9 };
@@ -26,6 +26,11 @@ const DOOR_SHUT: Box = box(DOOR.x0, DOOR.x1, 1.72, 1.88);
 
 /** The cell door is open by day and locked at lights out. */
 export const doorOpen = (s: Pick<GameState, 'time'>): boolean => s.time !== 'night';
-export const solids = (s: Pick<GameState, 'time'>): readonly Box[] => doorOpen(s) ? FIXED : [...FIXED, DOOR_SHUT];
+const LOCKED: readonly Box[] = [...FIXED, DOOR_SHUT];
+export const solids = (s: Pick<GameState, 'time'>): readonly Box[] => doorOpen(s) ? FIXED : LOCKED;
 
 export const inCell = (z: number): boolean => z < DOOR.z;
+
+/** The gaps he walks through: the cell door, while it is open. */
+const DOORWAY: readonly Portal[] = [{ z: DOOR.z, x0: DOOR.x0, x1: DOOR.x1 }];
+export const portals = (s: Pick<GameState, 'time'>): readonly Portal[] => doorOpen(s) ? DOORWAY : [];

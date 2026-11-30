@@ -245,6 +245,45 @@ top of this slice until the owner has played it and answered the questions in
 The owner restated the creative pillars and the central emotional objective; they are recorded
 at the top of [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
+### 2026-11-30: first iPhone playtest, and a refinement pass
+
+| Area | Score |
+|---|---|
+| Movement | 3/5 |
+| Camera | 4/5 |
+| Norman's personality | 4/5 |
+| Environmental exploration | 4/5 |
+| Night-time atmosphere | 4/5 |
+| Performance | 3/5 |
+| Sound | 4/5 |
+| Final sentiment | "Curious about what comes next." |
+
+| Decision | Answer |
+|---|---|
+| Phase 1 | **Conditionally passed** creative validation. |
+| Next step | **A focused foundation refinement pass, not an expansion**: movement and performance only. |
+| Preserve | Camera, personality, interactions, night atmosphere and audio (all 4/5) are not redesigned without a demonstrated technical necessity. Art direction stays locked. |
+| Not in scope | New rooms, jobs, money, friendship, schedules, escape mechanics, progression, new content. |
+| Targets | A stable 60 fps on capable iPhones, an even 30 fps where necessary. Targets, not verified results. |
+| Diagnostics | Lightweight, opt-in, so the next phone playtest returns numbers. |
+
+What the pass found, measured or simulated here, against what is only a hypothesis:
+
+| Finding | Kind | What was done |
+|---|---|---|
+| His velocity pointed wherever the stick did, not where he faced: during a turn right round he moved up to 75° off his facing (sideways and backwards). Read as a cursor. | Measured in simulation | He walks the way he faces; turns are eased; speed is kept for small turns and given up for large ones. Velocity is now never off his facing; a turn right round takes 0.33 s instead of 0.28 s. |
+| Turning on the spot rotated him like a turntable; his feet did not move. | Seen in the code | Turning drives short shuffling steps; the head leads a turn; a slight lean into turns at speed. |
+| A thumb a little off the door caught the frame. Aimed within 30 cm of the frame from the front of the cell, 78% of attempts got out within 3 s. | Measured in simulation | Door assist near the open door only: 96%, and every attempt aimed within 15 cm. |
+| The pixel-ratio rule could only go down on a 60 Hz screen, so one slow patch left the picture softer for the rest of the session, and Low Power Mode took it to the minimum for nothing. | Simulated | Replaced by a pacer that judges frames against the display's measured rhythm, probes back up, and falls back to an even 30 fps. |
+| The shadow map was redrawn every frame though the set is still; parts the sun cannot reach were drawn into it. Shadow pass: 32 draws a frame. | Measured (draw counts) | Redrawn only when something in the sun moves; the shadow pass is 20 draws when it is drawn. |
+| Lights at zero (the lamp when off, the fill at night) were still paid for by every pixel. | Measured (relative, software renderer) | Taken out of the scene; their shader variants are compiled at start. |
+| Rendering went on at full cost behind a document or the pause menu. | Seen in the code | Not drawn while they are open. |
+| Four Web Audio automation events every frame. | Hypothesis (cost in Safari) | Sent only when a level actually changes. |
+| JavaScript per frame was about 1.4 ms and allocation under 10 KB/s. | Measured | Not the problem; left alone. |
+| PCF soft shadows against plain PCF made no measurable difference. | Measured (relative) | Left alone: the softness is part of the look. |
+| The CSS film grain uses `mix-blend-mode: overlay` over the canvas, which may cost Safari a full-screen blend every frame. | Hypothesis | Not changed (it is part of the look). `?perf&lens=0` lets the next phone test measure it. |
+| The camera could flip between shots if he dithers in the doorway. | Hypothesis | Not changed: the camera scored 4/5 and the door assist keeps him moving through. |
+
 ## 8. Risks
 
 | Risk | Likelihood | Impact | Mitigation |

@@ -1,8 +1,8 @@
 # offender: Roadmap
 
-**Current phase: 1 (First Morning). The first playable slice is built and live: Norman's cell and
-the corridor outside it. Waiting for the owner to play it and answer the questions below before
-anything is built on top.**
+**Current phase: 1 (First Morning), refined. The slice conditionally passed its first iPhone
+playtest (2026-11-30); a refinement pass on movement and performance followed. Waiting for the
+next playtest (questions at the end of Phase 1) before anything is built on top.**
 
 Each phase is one pull request into `main`, merged after verification, with a live URL to
 play. Each phase ends with something a person can judge on a phone, and the next phase does
@@ -80,6 +80,27 @@ escapes, the town, the File as a system, the opening sequence. None of it is sta
    been measured on a phone.)
 7. Did the sound add to the place, or would you turn it off? (It was written without being
    heard.)
+
+**First playtest (2026-11-30):** movement 3/5, camera 4/5, Norman 4/5, exploration 4/5, night
+4/5, performance 3/5, sound 4/5; "curious about what comes next." Conditionally passed.
+
+**Refinement pass (2026-11-30):** movement and performance only; see the decision log in
+[`ASSESSMENT.md`](ASSESSMENT.md). Nothing new to do or see.
+
+**Next playtest checks** (open the game as `/?perf` for one session to see the numbers):
+
+1. Movement, again 1 to 5. Turn him right round, walk a slow curve, stop and start. Does he
+   feel like a person who turns and walks, or still like something steered? Is anything now
+   too slow?
+2. Walk out of the cell door without lining up carefully, several times. Does he go through
+   cleanly? Does he ever get pulled somewhere you did not mean?
+3. Turn on the spot in the cell. Do the small steps read as Norman, or as fidgeting?
+4. Performance, again 1 to 5, ideally on the same iPhone. With `?perf`, after ten minutes press
+   "Copy report" and paste it back. Note the model, iOS version, and whether Low Power Mode
+   was on.
+5. One minute each of `/?perf&lens=0` and `/?perf`, standing in the same spot: does the frame
+   rate differ? (This tests whether the film grain costs Safari a frame.)
+6. Did the picture ever go noticeably soft or uneven? If so, when?
 
 ## Phase 2: A Lovely Afternoon
 
