@@ -1,7 +1,7 @@
 # offender: Roadmap
 
-**Current phase: 1 (First Morning), refined. The slice conditionally passed its first iPhone
-playtest (2026-11-30); a refinement pass on movement and performance followed. Waiting for the
+**Current phase: 1 (First Morning), refined twice. The second iPhone playtest accepted the
+movement refinement; a surgical fix to the corridor camera's swing followed. Waiting for the
 next playtest (questions at the end of Phase 1) before anything is built on top.**
 
 Each phase is one pull request into `main`, merged after verification, with a live URL to
@@ -87,7 +87,31 @@ escapes, the town, the File as a system, the opening sequence. None of it is sta
 **Refinement pass (2026-11-30):** movement and performance only; see the decision log in
 [`ASSESSMENT.md`](ASSESSMENT.md). Nothing new to do or see.
 
-**Next playtest checks** (open the game as `/?perf` for one session to see the numbers):
+**Second playtest (2026-11-30, iPhone 17, Low Power Mode):** movement 4/5, turning 5/5,
+responsiveness 5/5, doorways 4/5, performance 4/5, visual consistency 4/5. `?perf` over 12 s:
+59.3 fps, frame p50 17 ms, p95 18 ms, 1.5% late, no long frames, JS 1.3 ms, ratio 2, 27 draw
+calls. **Locomotion accepted; preserve it.** One complaint: the automatic camera pivot in the
+corridor could feel weird.
+
+**Camera fix (2026-11-30):** when he turns back along the corridor, the camera now goes round
+him instead of through him. Nothing else about the camera changed; see the decision log.
+
+**Next playtest checks:**
+
+1. Walk along the corridor and turn back, several times, at both ends and in the middle. Does
+   the camera coming round feel natural now? Is it too slow, too fast, or does it still
+   surprise you?
+2. Turn back, then change your mind halfway through the swing. Does the camera follow you
+   without a lurch?
+3. Walk out of the cell and straight off along the corridor either way. Is it one smooth move,
+   or two?
+4. Sustained performance is still unmeasured: with `/?perf`, play for ten minutes, then press
+   "Copy report" and paste it back (the per-minute fps row shows any slowdown as the phone
+   warms). Note whether Low Power Mode was on.
+5. Optional: a minute each of `/?perf&lens=0` and `/?perf` in the same spot, to see whether the
+   film grain costs Safari anything.
+
+**Earlier checks (first refinement pass), answered by the second playtest:**
 
 1. Movement, again 1 to 5. Turn him right round, walk a slow curve, stop and start. Does he
    feel like a person who turns and walks, or still like something steered? Is anything now
