@@ -2,15 +2,13 @@
 
 *Wrong guy. Right attitude.*
 
-A cozy prison life sim in stylized 3D for the browser. A decent man, jailed for his
-double's crimes, builds a comfortable life inside and slips out now and then for one timed
-afternoon of ordinary pleasures before being politely recaptured. Prison is home. Getting
-out is the adventure. Getting caught is the punchline and the way home.
+A stealth roguelite in stylized 3D for the browser. A decent man, jailed for his double's crimes,
+tries to walk out of prison every night in his slippers: ten rooms, one gate. Caught, he is back in
+cell 14 with his noodles, a longer sentence and a front page.
 
 The working title is **offender**, written in lower case everywhere it appears as a name.
 
-**The one test for every decision:** players should genuinely look forward to both leaving
-prison and returning to it.
+**The one test for every decision:** does being caught make the player want one more night?
 
 ## Where things stand
 
@@ -23,8 +21,8 @@ Do not assume a system exists because a document describes it.
 | `docs/ASSESSMENT.md` | Phase 0 analysis, the proposals that depart from the brief, and the decision log. |
 | `docs/GAME_DESIGN.md` | The living design. Update it in the same pull request as any change to how the game plays. |
 | `docs/ARCHITECTURE.md` | Stack, code layout, state model, budgets. Describes what is built once code exists. |
-| `docs/VERTICAL_SLICE.md` | Slice contents and the acceptance criteria every release is measured against. |
-| `docs/ROADMAP.md` | Phases, their order, and what the owner checks at the end of each. |
+| `docs/VERTICAL_SLICE.md` | The bar every release is measured against. |
+| `docs/ROADMAP.md` | Where the game is, what the owner should answer by playing, what is next. |
 | `docs/ART_DIRECTION.md` | The approved look as rules: stop-motion, materials, Norman, light, camera, the three visual languages, performance. |
 | `docs/VISUAL_EXPLORATION.md` | The record of the eight looks and four camera distances that were considered. |
 | `art-direction/` | The chosen frame (`target/`), the direction as data (`direction.json`) and the shot list (`shots.json`). |
@@ -33,31 +31,18 @@ Do not assume a system exists because a document describes it.
 
 ## Design rules that do not bend
 
-These come from the brief's twelve principles. A change that breaks one is wrong even if it
-was asked for in passing; raise it instead of building it.
+The owner asked on 2026-12-24 for "a legit prison break game" and lifted the earlier life-sim rules
+(decision log, `docs/ASSESSMENT.md`). These hold now. If a change breaks one, raise it first.
 
-1. **Prison is home.** Nothing the player owns, knows or has built is ever taken away. No
-   fail state, no game over, no punishment by loss.
-2. **Recapture is the reward ending of an afternoon**, never a failure. It is funny and it is
-   a homecoming.
-3. **One clock.** Time pressure exists only during a freedom run. Nothing inside the walls
-   is timed.
-4. **Urgency comes from appetite, not threat.** Nobody is chased. Nothing is frightening.
-5. **He goes out for something and comes back with something.** A system on one side of the
-   wall must give something to the other side, or it does not belong. But a freedom run is
-   never only an errand: wishes are optional, and exploring, finding secrets or simply being
-   outside must always be a complete way to spend an afternoon.
-6. **The world deepens before it widens.** Prefer a new meaning for an existing place over a
-   new place.
-7. **The player is clever; Norman is lucky to have them.** His obliviousness is never the
-   reason a puzzle is solved, and never the butt of the joke.
-8. **Everything about escaping is fiction.** No real security systems, tools or techniques.
-9. **The player inhabits Norman.** The camera stays with him: close behind when exploring,
-   raised only when a confined space requires it, intimate in conversation, wide only for
-   maps. The game must never feel like managing a miniature prison from above. Framing and
-   openness widen with his journey toward freedom.
-10. **Every system feeds the loop** (live, discover, prepare, escape, experience, return,
-   grow). If it does not, it is not built.
+1. **If he is lit, he is seen.** The light drawn is the sight used, from the same ray casts. Nothing
+   sees him that the player cannot see seeing him.
+2. **Every room can be crossed unseen**, both ways round and at every security level. The solver says so.
+3. **One more night is one tap**, on screen without scrolling.
+4. **A night is lost; nothing else is.** Noodles, upgrades, postcards and records are never taken.
+5. **Everything about escaping is fiction**, and nobody is hurt.
+6. **A trick changes what the player does**, not only a number.
+7. **Short.** Rooms are seconds, nights are minutes.
+8. **Every system feeds the night.** If it does not, it is not built.
 
 ## Tone
 
@@ -75,8 +60,8 @@ was asked for in passing; raise it instead of building it.
 - **Rules never import rendering.** `src/core` and `src/sim` are pure, deterministic
   TypeScript with no three.js and no DOM. `src/world`, `src/ui` and `src/audio` read state
   and react to events; they never decide outcomes.
-- **Content is data.** People, items, activities, destinations, dig sites and lines live in
-  typed tables under `src/content`. Adding content should not require new logic.
+- **Content is data.** Rooms are text maps with routes, tricks and upgrades are rows, and every line
+  is in `src/content/words.ts`. A new room must pass the solver in `tests/`.
 - **No `Math.random` in rules.** Use the seeded generator so every outcome is reproducible.
 - **Saves are sacred.** Any change to the shape of `GameState` bumps the save version and
   ships with a migration and a fixture test of the previous version. A save is never
@@ -91,7 +76,7 @@ was asked for in passing; raise it instead of building it.
   reference device: one-thumb portrait play, 44 pt targets, safe areas, audio only after a
   tap, pixel ratio capped at 2.
 - **Art is held to `docs/ART_DIRECTION.md`.** The world is stop-motion: hand-made clay, felt
-  and worn paint under warm practical light, cozy without sanitising the place, and Norman
+  and worn paint under warm practical light, handmade without sanitising the place, and Norman
   human rather than goofy. Sketchbook is Norman's hand (the Book of Freedom); Block print is
   the institution's (the File, forms, the newspaper). Do not introduce a colour, material or
   shape language outside that document. Generated assets go in this repository's own asset
@@ -109,8 +94,8 @@ npm run build    type-check, then build to dist/
 npm run e2e      play the built game in Chromium at phone and desktop sizes (screenshots in e2e/out/)
 ```
 
-`window.__game` is a small hook the game exposes for the end-to-end script (state, mode, shot,
-body, place in reach, `teleport`, `act`). Keep it read-mostly and keep it working.
+`window.__game` is a small hook for the end-to-end script (state, mode, room, `play(id)`, `hands(fn)`,
+`skip`, `fail`). Keep it working.
 
 ## How work ships
 
@@ -126,11 +111,9 @@ body, place in reach, `teleport`, `act`). Keep it read-mostly and keep it workin
 4. After merge, give the owner the live URL. The owner reviews by playing the live build.
    Approved for the product: anonymous, cookieless visit counts, and a subtle "by HaveAnApp"
    credit linking to https://haveanapp.com.
-5. Depth before breadth. The owner asked for "a small, exceptionally convincing playable
-   space", not a wide prototype. Do not start progression systems, NPC schedules, escape
-   mechanics or new environments until the owner has played the current phase and said so.
-6. Passing checks do not mean the game is fun. Pass the playtest questions in
-   `docs/VERTICAL_SLICE.md` to the owner and wait for the answers before building on top.
+5. Depth before breadth. Tune what is there before adding to it.
+6. Passing checks do not mean the game is fun. Pass the questions in
+   `docs/ROADMAP.md` to the owner and wait for the answers before building on top.
 7. A change in scope, or anything that departs from `docs/GAME_DESIGN.md`, is proposed
    first and recorded in the decision log in `docs/ASSESSMENT.md` once approved.
 

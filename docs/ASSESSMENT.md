@@ -245,6 +245,7 @@ top of this slice until the owner has played it and answered the questions in
 The owner restated the creative pillars and the central emotional objective; they are recorded
 at the top of [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
+
 ### 2026-11-30: first iPhone playtest, and a refinement pass
 
 | Area | Score |
@@ -326,6 +327,21 @@ What changed, in `world/camera.ts` only:
   cell), it is folded into that one move instead of starting a second.
 - Unchanged: the framing either side at rest, when a swing starts (after 0.55 s of committed
   walking the other way), and every other shot.
+
+### 2026-12-24: a prison break game
+
+The owner: "Turn this into a legit prison break game. Change anything you want. Make it incredible,
+impressive, and addictive."
+
+| Decision | Answer |
+|---|---|
+| Genre | **From cozy life sim to stealth roguelite.** Ten-room nights, tricks between rooms, permanent upgrades, a daily. `GAME_DESIGN.md` is rewritten. |
+| Rules lifted | Nobody is chased; nothing inside is timed; no failure; never from above. All four stood in the way of a prison break. |
+| Rules kept | Nothing owned is taken away. Escaping is fiction. Deadpan. Nobody is hurt. The institution is the joke, not the people. |
+| Camera | Raised over the room, because fairness needs the player to see the light. Close at the moment of capture. |
+| The look | **Kept**: stop-motion, Norman, the booking photograph, block print and sketchbook. |
+| Kept from the playtests | He walks the way he faces, his feet and head lead a turn, gaps help him through, and the frame pacer with `?perf`. All were accepted on a phone and are carried over. |
+| First Morning | Cell 14 is the place between nights. Walking about in it, and the corridor scene, are retired. |
 
 ## 8. Risks
 

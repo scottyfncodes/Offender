@@ -1,9 +1,9 @@
 // Boot. The first screen is plain HTML and is on the page before any of this runs; the 3D world is
 // fetched while the player is looking at it.
 import './ui/style.css';
-import { initialState, GameState } from './core/state';
+import { initialState, GameState, FIRST_SENTENCE } from './core/state';
 import { load, save, Store } from './core/save';
-import * as L from './content/lines';
+import { SAVE_RESTORED } from './content/words';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const store: Store = (() => {
@@ -18,42 +18,37 @@ const title = $('title'), gameEl = $('game'), resume = $<HTMLButtonElement>('b-r
 
 function paintTitle(): void {
   resume.hidden = !saved;
-  if (saved) { $('t-day').textContent = String(saved.day); $('t-resume').textContent = `Continue, day ${saved.day}`; $('t-begin').textContent = 'Start again'; }
-  else { $('t-day').textContent = '1'; $('t-begin').textContent = 'New game'; }
+  $('t-day').textContent = String(saved?.night ?? 1); $('t-sentence').textContent = `${saved?.sentence ?? FIRST_SENTENCE} years`; $('t-escapes').textContent = String(saved?.escapes ?? 0);
+  if (saved) { $('t-resume').textContent = saved.run ? 'In the middle of something' : `Night ${saved.night}`; begin.querySelector('b')!.textContent = 'Start again'; $('t-begin').textContent = 'From the beginning'; }
+  else { begin.querySelector('b')!.textContent = 'Break out'; $('t-begin').textContent = 'New game'; }
   $('t-sound').textContent = soundOn ? 'On' : 'Off'; soundBtn.setAttribute('aria-pressed', String(soundOn));
 }
 paintTitle();
 if (loaded.kind === 'corrupt') $('t-begin').textContent = 'Earlier save could not be read';
 
 const world = import('./game');                       // start fetching the world now; nobody has to wait for it later
-let game: import('./game').Game | null = null, hud: import('./ui/hud').Hud | null = null, input: import('./input/input').Input | null = null, sound: import('./audio/audio').Sound | null = null;
+let ui: import('./ui/ui').Ui | null = null, input: import('./input/input').Input | null = null, sound: import('./audio/audio').Sound | null = null;
 let confirmNew = false, starting = false;
 
-async function enter(state: GameState, firstTime: boolean): Promise<void> {
+async function enter(state: GameState, straightOut: boolean): Promise<void> {
   if (starting) return; starting = true;
-  const [{ Game }, { Hud }, { Input }, { Sound }] = await Promise.all([world, import('./ui/hud'), import('./input/input'), import('./audio/audio')]);
-  sound ??= new Sound(); sound.start(soundOn);                    // sound may only begin from a tap
-  sound.cue('switch');
+  const [{ Game }, { Ui }, { Input }, { Sound }] = await Promise.all([world, import('./ui/ui'), import('./input/input'), import('./audio/audio')]);
+  state = { ...state, settings: { ...state.settings, sound: soundOn } };
+  sound ??= new Sound(); sound.start(soundOn, state.settings.music); sound.cue('switch');                    // sound may only begin from a tap
   $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');      // the photograph is taken
-  hud ??= new Hud(); input ??= new Input($('touch'));
-  await new Promise(r => setTimeout(r, 380));
-  hud.cover(true); gameEl.hidden = false;
-  await new Promise(r => setTimeout(r, 420));
-  title.classList.add('leaving');
-  state = { ...state, settings: { sound: soundOn } };
-  game = new Game($<HTMLCanvasElement>('view'), state, store, hud, input, sound, leave);
-  await hud.passTime(L.TIME_NAME[state.time], `Day ${state.day} · Cell 14`, () => { title.hidden = true; game!.start(firstTime); }, 1100);
-  if (loaded.kind === 'ok' && loaded.fromBackup && !firstTime) hud.say(L.SAVE_RESTORED);
+  ui ??= new Ui(); input ??= new Input($('touch'), $('h-run'), $('h-toss'));
+  await new Promise(r => setTimeout(r, 420)); sound.cue('bars');
+  const fresh = $<HTMLCanvasElement>('view').cloneNode() as HTMLCanvasElement; $('view').replaceWith(fresh);          // a new picture surface each time: the old one has been handed back
+  gameEl.hidden = false; const game = new Game(fresh, state, store, ui, input, sound, leave);
+  await ui.gate(() => { title.hidden = true; if (!straightOut) game.start(false); }); if (straightOut) game.start(true);
+  if (loaded.kind === 'ok' && loaded.fromBackup && !straightOut) ui.show('', SAVE_RESTORED, false, 4);
   starting = false;
 }
-function leave(): void {
-  const r = load(store); saved = r.kind === 'ok' ? r.state : saved; soundOn = saved?.settings.sound ?? soundOn; game = null;
-  confirmNew = false; paintTitle(); title.hidden = false; title.classList.remove('leaving'); gameEl.hidden = true;
-}
+function leave(): void { const r = load(store); saved = r.kind === 'ok' ? r.state : saved; soundOn = saved?.settings.sound ?? soundOn; confirmNew = false; paintTitle(); title.hidden = false; gameEl.hidden = true; }
 
 resume.addEventListener('click', () => { if (saved) void enter(saved, false); });
 begin.addEventListener('click', () => {
   if (saved && !confirmNew) { confirmNew = true; $('t-begin').textContent = 'Sure? Tap again'; return; }      // nothing is taken away by accident
   const fresh = initialState(); save(store, fresh); void enter(fresh, true);
 });
-soundBtn.addEventListener('click', () => { soundOn = !soundOn; if (saved) { saved = { ...saved, settings: { sound: soundOn } }; save(store, saved); } paintTitle(); });
+soundBtn.addEventListener('click', () => { soundOn = !soundOn; if (saved) { saved = { ...saved, settings: { ...saved.settings, sound: soundOn } }; save(store, saved); } paintTitle(); });

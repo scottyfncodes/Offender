@@ -70,22 +70,15 @@ The three worlds are one film with three colour scripts:
 
 ## 6. Camera
 
-An adaptive third-person camera that stays with him. The player inhabits Norman and never
-manages a model of a prison.
+A stage model seen from the front row of the balcony: raised, tilted, on Norman's side, looking the
+way he is going. Far enough to read every torch, close enough to read his slippers. On a phone he
+stands clear of the thumbs. When he is caught it comes right in, and he turns for the photograph.
+In cell 14 and at the pond it is low and close, as it always was: that is where he is a person at home.
 
-1. **Close behind** him while exploring. This is the default.
-2. **Raised** only when a space is too confined to stand behind him. Walls between camera
-   and character cut away.
-3. **Intimate** in conversation: over his shoulder, or a two-shot.
-4. **Wide** only for maps and spatial orientation.
-
-**Openness tells the story.** Framing and space widen with his journey toward freedom. The
-cell is tight, with a ceiling in shot. The corridor has depth. The yard has sky. The town has
-a horizon and a wider lens. A player should feel the difference between inside and out in the
-picture before anything says it.
-
-The player never has to operate the camera. Transitions between its modes are eased, never
-cut, during play.
+**Night.** Dark is safe and light is danger, so the picture is dark with warm pools, and the only pale
+moving light belongs to somebody looking for him. Cold base, warm lamps; each wing has one colour
+(C Block brown, Laundry sea-green, Works rust, Yard blue-green, Gate violet). Guards are lifted enough
+to be seen outside the light. Red is only for being seen. Green is only for the way out.
 
 ## 7. Movement and performance
 
@@ -151,7 +144,7 @@ Lights out's atmosphere is the night (the block blue and dim, the door shut, one
 ## 10. Brand
 
 The name is **offender**, in lower case wherever it appears as a name. Tagline: *Wrong guy.
-Right attitude.* Secondary: *A cozy game about getting out more.* The brand may look like a
+Right attitude.* Secondary: *A prison break, in slippers.* The brand may look like a
 serious prison game for a moment before it reveals itself; it must never stay there.
 
 ## 11. Reference
