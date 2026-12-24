@@ -47,9 +47,9 @@ async function play(v) {
   const m0 = await G(() => __game.room.marbles); if (v.touch) await press('#h-toss'); else await page.keyboard.press('Space'); await until(m => __game.room.marbles < m, 5000).catch(() => {}); await ms(400); check('he throws a marble', await G(() => __game.room.marbles) === m0 - 1);
 
   // seen, excused, seen again, and caught, by the real rules: stand him in front of the torch
-  await G(() => { __game.hands(r => { const g = r.guards[0]; if (r.state === 'on' && !['chase', 'dazed', 'down'].includes(g.mode) && r.me.safe <= 0) { r.me.x = g.x + Math.sin(g.yaw) * 1.5; r.me.z = g.z + Math.cos(g.yaw) * 1.5; } return { x: 0, z: 0 }; }); });
-  await until(() => __game.room?.excuses === 1); check('an excuse is spent before he is caught', true); await shot('04-excuse');
-  await page.waitForSelector('.gazette', { timeout: 60000 }); await ms(700); check('caught: the morning paper', await page.locator('.gazette h2').innerText().then(t => t.length > 5)); await shot('05-paper');
+  await G(() => { __game.hands(r => { const g = r.guards[0]; if (r.state === 'on' && !['chase', 'dazed', 'down'].includes(g.mode) && r.me.safe <= 0) for (const far of [1.5, 0.8]) { const x = g.x + Math.sin(g.yaw) * far, z = g.z + Math.cos(g.yaw) * far; if ('.no'.includes(r.g.cells[Math.floor(z)]?.[Math.floor(x)] ?? '#')) { r.me.x = x; r.me.z = z; break; } } return { x: 0, z: 0 }; }); });
+  await until(() => __game.room?.excuses === 1, 90000); check('an excuse is spent before he is caught', true); await shot('04-excuse');
+  await page.waitForSelector('.gazette', { timeout: 100000 }); await ms(700); check('caught: the morning paper', await page.locator('.gazette h2').innerText().then(t => t.length > 5)); await shot('05-paper');
   check('one more night is on screen without scrolling', await page.locator('[data-k="again"]').evaluate(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }));
   check('his sentence grew', await G(() => __game.state.sentence === 413)); check('the night is over', await G(() => __game.state.run === null && __game.state.night === 2));
   await G(() => __game.hands(null)); await press('[data-k="cell"]'); await page.waitForSelector('.hub', { timeout: 20000 }); await ms(900); await shot('06-cell');

@@ -136,3 +136,18 @@ describe('how he walks (accepted on a phone: preserve it)', () => {
     const r = make(def(GAP)); r.me.x = 4.5; r.me.z = 3.5; run(r, 1, { z: -1 }); expect(r.me.x).toBeCloseTo(4.5, 3);
   });
 });
+
+describe('guards are solid people in a solid building', () => {
+  it.each(ROOMS.map(r => [r.id, r] as const))('%s: chasing, looking and going home, nobody walks through anything', (_id, d) => {
+    for (const mirror of [false, true]) {
+      const r = new Room(d, mirror, 5, makeKit({}, {}), 4, 40, 3), pick = rng(d.id.length * 31 + (mirror ? 1 : 0)); let x = 0, z = -1, worst = 0, him = false;
+      for (let n = 0; n < 60 * 60 && r.state === 'on'; n++) {                          // a noisy fool: runs about at random, throwing things
+        if (n % 40 === 0) { const a = pick.next() * Math.PI * 2; x = Math.cos(a); z = Math.sin(a) - 0.3; }
+        r.step({ x, z, run: n % 400 < 200, act: false, toss: n % 600 === 0 }); if (n % 600 === 1) r.marbles = 3;
+        for (const g of r.guards) { const c = Math.floor(g.x), q = Math.floor(g.z); if (solid(r.g, c, q)) worst = Math.max(worst, Math.min(g.x - c, c + 1 - g.x, g.z - q, q + 1 - g.z)); }
+        if (solid(r.g, Math.floor(r.me.x), Math.floor(r.me.z)) && !r.me.hidden) him = true;
+      }
+      expect(worst, 'how deep a guard got into something solid').toBeLessThan(0.12); expect(him).toBe(false);
+    }
+  });
+});
