@@ -85,9 +85,12 @@ export class Sound {
     else if (wary) { if (eighth % 2 === 0) this.note(m, q, 0.28, N(k + 24 + (eighth % 4 ? 1 : 0)), 0.045, 'sine', undefined, 0.6); if (eighth === 0) for (const s of [0, 6]) this.note(m, t, len * 7, N(k + 12 + s), 0.03, 'sawtooth', undefined, 0.4, 0.3); }
     else { const riff = [[0, 3], [3, 7], [4, 6], [7, 10]]; if (barNo % 4 !== 3) for (const [at, s] of riff) if (at === eighth && (barNo + at) % 3 !== 1) this.note(m, q, 0.8, N(k + 24 + root + s), 0.06, 'sine', undefined, 0.8); if (barNo % 4 === 3 && eighth === 2) for (const s of [3, 7, 10, 14]) this.note(m, q, 0.5, N(k + 12 + s), 0.035, 'triangle', undefined, 0.6); }
   }
+  private aims = [NaN, NaN];
+  /** Tells the audio thread only when a level has really changed. */
+  private toward(k: number, p: AudioParam, v: number, t: number, tc: number): void { if (v === this.aims[k]) return; this.aims[k] = v; p.setTargetAtTime(v, t, tc); }
   update(dt: number): void {
     const c = this.ctx; if (!c || !this.on || c.state !== 'running') return; const t = c.currentTime;
-    this.air.gain.setTargetAtTime(this.mood === 'off' || this.mood === 'free' ? 0 : 0.11, t, 0.5); this.band.frequency.setTargetAtTime(this.heat === 2 ? 7500 : this.mood === 'free' ? 5000 : 2600, t, 0.15);
+    this.toward(0, this.air.gain, this.mood === 'off' || this.mood === 'free' ? 0 : 0.11, t, 0.5); this.toward(1, this.band.frequency, this.heat === 2 ? 7500 : this.mood === 'free' ? 5000 : 2600, t, 0.15);
     if (this.mood === 'free') { this.bird -= dt; if (this.bird <= 0) { const b = 2600 + Math.random() * 1500; for (let i = 0; i < 3; i++) this.note(this.fx, t + i * 0.09, 0.07, b + Math.random() * 500, 0.03, 'sine', b * 0.8, 0.4); this.bird = 0.6 + Math.random() * 2.4; } }
     if (this.mood === 'off' || !this.tune) { this.next = t; return; } if (this.next < t - 0.3) this.next = t + 0.05;
     const bpm = this.mood === 'hub' ? 74 : this.mood === 'free' ? 84 : [104, 112, 158][this.heat], len = 30 / bpm; while (this.next < t + 0.12) { this.bar(this.next, len); this.beat++; this.next += len; }

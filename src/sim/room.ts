@@ -8,6 +8,10 @@ import { Grid, Cell, Pt, parse, at, solid, sees, route, clearWalk, resolve, mid,
 export const STEP = 1 / 60;
 export const RADIUS = 0.26;
 export const VIEW = { half: 0.56, range: 5.2, chaseHalf: 0.95, chaseRange: 7.5, height: 1 } as const;
+/** How he turns. Accepted on a phone on 2026-11-30: keep it. */
+const TURN = { ease: 15, max: 13 } as const;
+/** How much of his speed he keeps while still turning by `e` radians: all of it straight on, most at 45 degrees, none past 135. */
+const stride = (e: number): number => { const t = Math.max(0, Math.min(1, (Math.cos(e) + 0.6) / 1.45)); return t * t * (3 - 2 * t); };
 const GUARD = { walk: 1.2, look: 1.75, chase: 3.05, grab: 0.62 } as const;
 const wrap = (a: number) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
 
@@ -275,11 +279,13 @@ export class Room {
       }
       const run = i.run && pushing && !m.winded && !m.dig; m.running = run;
       if (run) { m.wind -= dt / k.wind; if (m.wind <= 0) { m.wind = 0; m.winded = true; } } else { m.wind = Math.min(1, m.wind + dt * k.cooldown / 3.6); if (m.winded && m.wind > 0.35) m.winded = false; }
-      const top = m.dig ? 0 : run ? k.sprint : k.sneak, tx = ix * top, tz = iz * top; let dvx = tx - m.vx, dvz = tz - m.vz; const dv = Math.hypot(dvx, dvz), rate = (pushing ? 24 : 34) * dt;
-      if (dv > rate) { dvx *= rate / dv; dvz *= rate / dv; } m.vx += dvx; m.vz += dvz;
-      const p = resolve(this.g, m.x + m.vx * dt, m.z + m.vz * dt, RADIUS, (c, r) => at(this.g, c, r) === 'X' && !this.exitOpen);
+      // he walks the way he faces: he turns toward the wish, eased, and gives up speed for a large turn, so a turn right round is a pivot on the spot
+      const err = pushing ? wrap(Math.atan2(ix, iz) - m.yaw) : 0; if (pushing) m.yaw = wrap(m.yaw + Math.sign(err) * Math.min(Math.abs(err) * (1 - Math.exp(-TURN.ease * dt)), TURN.max * dt));
+      const top = m.dig ? 0 : (run ? k.sprint : k.sneak) * Math.min(1, len) * (pushing ? stride(wrap(Math.atan2(ix, iz) - m.yaw)) : 0), was = Math.hypot(m.vx, m.vz), speed = top > was ? Math.min(top, was + 24 * dt) : Math.max(top, was - 34 * dt);
+      if (pushing) { m.vx = Math.sin(m.yaw) * speed; m.vz = Math.cos(m.yaw) * speed; } else { const q = was > 0 ? speed / was : 0; m.vx *= q; m.vz *= q; }
+      const help = pushing && !m.dig ? this.squeeze(ix, iz) : { x: 0, z: 0 };
+      const p = resolve(this.g, m.x + (m.vx + help.x) * dt, m.z + (m.vz + help.z) * dt, RADIUS, (c, r) => at(this.g, c, r) === 'X' && !this.exitOpen);
       m.vx = (p.x - m.x) / dt; m.vz = (p.z - m.z) / dt; m.x = p.x; m.z = p.z;
-      if (pushing) m.yaw = wrap(m.yaw + Math.max(-14 * dt, Math.min(14 * dt, wrap(Math.atan2(ix, iz) - m.yaw))));
       const sp = Math.hypot(m.vx, m.vz), here = at(this.g, Math.floor(m.x), Math.floor(m.z)); m.cover = here === '"'; m.stride += sp * dt;
       if (m.stride > (run ? 0.95 : 0.62)) {
         m.stride = 0; const loose = here === ','; this.emit({ t: 'step', run, loose });
@@ -309,6 +315,15 @@ export class Room {
   }
 
   /** Where a throw would land if he let go now. */
+  /** Gaps take care of themselves: a push that would clip the corner of an opening one square wide is eased toward the middle of it. */
+  private squeeze(ix: number, iz: number): Pt {
+    const m = this.me, none = { x: 0, z: 0 }, up = Math.abs(iz) >= Math.abs(ix), len = Math.hypot(ix, iz); if (Math.min(Math.abs(ix), Math.abs(iz)) / len > 0.5) return none;
+    const s = Math.sign(up ? iz : ix), p = up ? m.x : m.z, here = Math.floor(up ? m.z : m.x), lane = Math.floor(p), next = p - lane > 0.5 ? lane + 1 : lane - 1;
+    const open = (l: number, a: number) => up ? !solid(this.g, l, a) : !solid(this.g, a, l), depth = s * ((up ? m.z : m.x) - here - 0.5);
+    if (depth < -0.3) return none; let want = -1;
+    if (open(lane, here + s)) { if (!open(next, here + s)) want = lane; } else if (open(next, here + s) && open(next, here) && Math.abs(p - (next > lane ? next : lane)) < 0.36) want = next;
+    if (want < 0) return none; const off = want + 0.5 - p; if (Math.abs(off) < 0.5 - RADIUS - 0.02) return none; const v = Math.sign(off) * 1.7 * len; return up ? { x: v, z: 0 } : { x: 0, z: v };
+  }
   aim(): Pt { const m = this.me, dx = Math.sin(m.yaw), dz = Math.cos(m.yaw); let d = 0.4; while (d < 4.2 && !solidForThrow(this.g, m.x + dx * (d + 0.3), m.z + dz * (d + 0.3))) d += 0.1; return { x: m.x + dx * d, z: m.z + dz * d }; }
   private toss(): void {
     const m = this.me; if (this.marbles <= 0 || m.hidden || m.crawl) return;

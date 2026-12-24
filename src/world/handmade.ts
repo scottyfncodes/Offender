@@ -210,6 +210,9 @@ export interface Opt { rot?: [number, number, number]; scale?: [number, number, 
 
 /** Collects shapes, bakes colour and material kind into their vertices, and merges each part into one mesh. */
 export class Builder {
+  /** Fewer facets on round things, for people who are only ever seen from across the room. */
+  static detail = 1;
+  private static seg(n: number): number { return Math.max(5, Math.round(n * Builder.detail)); }
   part = 'props';
   private parts = new Map<string, THREE.BufferGeometry[]>();
   constructor(private origin: [number, number, number] = [0, 0, 0], private amount = 0.007, private seed = 0, private q = 3) {}
@@ -249,14 +252,14 @@ export class Builder {
   }
   box(w: number, h: number, d: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void {
     const r = o.r ?? 0.02;
-    this.add(r <= 0 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, o.q ?? this.q, Math.min(r, 0.49 * Math.min(w, h, d))), slot, x, y, z, o);
+    this.add(r <= 0 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, Builder.detail < 1 ? 1 : o.q ?? this.q, Math.min(r, 0.49 * Math.min(w, h, d))), slot, x, y, z, o);
   }
-  cyl(rt: number, rb: number, h: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.CylinderGeometry(rt, rb, h, o.seg ?? 18), slot, x, y, z, o); }
-  ball(r: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.SphereGeometry(r, o.seg ?? 20, Math.round((o.seg ?? 20) * 0.7)), slot, x, y, z, o); }
+  cyl(rt: number, rb: number, h: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.CylinderGeometry(rt, rb, h, Builder.seg(o.seg ?? 18)), slot, x, y, z, o); }
+  ball(r: number, slot: string, x: number, y: number, z: number, o: Opt = {}): void { this.add(new THREE.SphereGeometry(r, Builder.seg(o.seg ?? 20), Builder.seg((o.seg ?? 20) * 0.7)), slot, x, y, z, o); }
   limb(a: [number, number, number], b: [number, number, number], r: number, slot: string, o: Opt = {}): void {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), len = d.length();
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    this.place(new THREE.CapsuleGeometry(r, len, 5, 12), slot, new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), o);
+    this.place(new THREE.CapsuleGeometry(r, len, Builder.detail < 1 ? 3 : 5, Builder.seg(12)), slot, new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), o);
   }
   /** One mesh per part. `into` receives them; the returned map lets walls be faded and doors be moved. */
   build(into: THREE.Object3D, shadows = true): Map<string, THREE.Mesh<THREE.BufferGeometry, Hand>> {

@@ -29,7 +29,7 @@ export class RoomView {
   private marks: Mark[] = []; private bits: Bit[] = []; private bitMesh: THREE.InstancedMesh; private bitI = 0;
   private noodles: THREE.InstancedMesh; private gold: THREE.InstancedMesh; private bags: THREE.InstancedMesh; private keys: THREE.InstancedMesh; private marbles: THREE.InstancedMesh; private flying: THREE.InstancedMesh; private trail: THREE.InstancedMesh | null = null;
   private glows: THREE.InstancedMesh; private pop = new Map<number, number>(); private aim: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; private ring: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-  private pose = 0; private basket: THREE.Group; private dogs: { g: THREE.Group; head: THREE.Object3D }[] = []; private moon: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private lamp: THREE.PointLight; private key: THREE.Object3D;
+  private pose = 0; private slot = new Map<number, number>(); private basket: THREE.Group; private dogs: { g: THREE.Group; head: THREE.Object3D }[] = []; private moon: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private lamp: THREE.PointLight; private key: THREE.Object3D;
   private focus = new THREE.Vector3(); private zoom = 1; private shake = 0; private punch = 0; private t = 0; private started = false; private doorY = 0; private lampK = 1; private heat = 0; private lockerJig = 0; private crawlY = 0;
   aiming = false; close: { x: number; z: number } | null = null;
 
@@ -42,11 +42,15 @@ export class RoomView {
     this.lamp = new THREE.PointLight('#ffd9a0', 2.4, 3.4, 1.6); this.scene.add(this.hemi, this.moon, this.moon.target, this.lamp);
 
     const dress = (p: Puppet) => { p.root.scale.setScalar(SIZE); p.root.rotation.order = 'YXZ'; this.scene.add(p.root); return p; };
+    Builder.detail = 0.68;                                                             // from the balcony nobody counts the facets
     this.norman = dress(makeNorman()); this.norman.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) (m.material as Hand).glow.value = 0.28; });
     room.guards.forEach((q, i) => { const p = dress(q.desk ? makeDoyle() : makeGuard(i + seed % 5)); p.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as Hand).glow && !(m.material as Hand).glow.value) (m.material as Hand).glow.value = 0.62; }); this.guards.push(p); });     // navy on night blue would be an unfair way to be caught
-    this.noodles = many(room.items.length, b => { b.box(0.3, 0.2, 0.1, 'noodle', 0, 0, 0, { r: 0.03 }); b.box(0.31, 0.075, 0.105, 'noodleBand', 0, 0.01, 0, { r: 0.01 }); b.box(0.09, 0.05, 0.112, 'noodleRed', 0.06, 0.01, 0, { r: 0.01 }); for (const s of [-1, 1]) b.box(0.03, 0.21, 0.07, 'noodleRed', s * 0.15, 0, 0, { r: 0.01 }); }, this.scene, 0.55);
-    this.gold = many(room.items.length, b => { b.cyl(0.2, 0.15, 0.3, 'gold', 0, 0, 0, { seg: 18 }); b.cyl(0.21, 0.21, 0.04, 'noodleBand', 0, 0.15, 0, { seg: 18 }); b.box(0.36, 0.09, 0.2, 'noodleRed', 0, -0.02, 0.06, { r: 0.04 }); for (const s of [-1, 1]) b.limb([s * 0.03, 0.12, 0], [s * 0.09 + 0.06, 0.42, 0.05], 0.013, 'woodDark'); }, this.scene, 0.6);
-    this.bags = many(room.items.length, b => { b.ball(0.16, 'peg', 0, 0, 0, { scale: [1, 1.05, 1], seg: 14 }); b.cyl(0.1, 0.05, 0.08, 'peg', 0, 0.18, 0, { seg: 12 }); b.ball(0.06, 'marbleA', 0.06, 0.23, 0.02, { seg: 10 }); b.ball(0.055, 'marbleC', -0.05, 0.22, 0.03, { seg: 10 }); }, this.scene, 0.4);
+    Builder.detail = 1;
+    const some = (k: string) => { let n = 0; room.items.forEach(i => { if (i.kind === k) this.slot.set(i.id, n++); }); return Math.max(1, n); };
+    this.noodles = many(some('n'), b => { b.box(0.3, 0.2, 0.1, 'noodle', 0, 0, 0, { r: 0.03 }); b.box(0.31, 0.075, 0.105, 'noodleBand', 0, 0.01, 0, { r: 0.01 }); b.box(0.09, 0.05, 0.112, 'noodleRed', 0.06, 0.01, 0, { r: 0.01 }); for (const s of [-1, 1]) b.box(0.03, 0.21, 0.07, 'noodleRed', s * 0.15, 0, 0, { r: 0.01 }); }, this.scene, 0.55);
+    this.gold = many(some('N'), b => { b.cyl(0.2, 0.15, 0.3, 'gold', 0, 0, 0, { seg: 18 }); b.cyl(0.21, 0.21, 0.04, 'noodleBand', 0, 0.15, 0, { seg: 18 }); b.box(0.36, 0.09, 0.2, 'noodleRed', 0, -0.02, 0.06, { r: 0.04 }); for (const s of [-1, 1]) b.limb([s * 0.03, 0.12, 0], [s * 0.09 + 0.06, 0.42, 0.05], 0.013, 'woodDark'); }, this.scene, 0.6);
+    this.bags = many(some('m'), b => { b.ball(0.16, 'peg', 0, 0, 0, { scale: [1, 1.05, 1], seg: 14 }); b.cyl(0.1, 0.05, 0.08, 'peg', 0, 0.18, 0, { seg: 12 }); b.ball(0.06, 'marbleA', 0.06, 0.23, 0.02, { seg: 10 }); b.ball(0.055, 'marbleC', -0.05, 0.22, 0.03, { seg: 10 }); }, this.scene, 0.4);
+    for (const q of [this.noodles, this.gold, this.bags]) q.castShadow = false;
     const keyShape = (b: Builder) => { b.add(new THREE.TorusGeometry(0.11, 0.028, 8, 18), 'keyGold', 0, 0.12, 0); b.limb([0, 0.02, 0], [0, -0.26, 0], 0.028, 'keyGold'); b.box(0.12, 0.05, 0.035, 'keyGold', 0.06, -0.18, 0, { r: 0.006 }); b.box(0.09, 0.05, 0.035, 'keyGold', 0.05, -0.27, 0, { r: 0.006 }); };
     this.keys = many(1, keyShape, this.scene, 0.9); this.key = new THREE.Group(); { const kb = new Builder([0, 0, 0], 0.003, 2, 1); keyShape(kb); for (const m of kb.build(this.key).values()) m.material.glow.value = 0.9; } this.key.visible = false; this.scene.add(this.key);
     this.marbles = many(90, b => b.ball(0.06, 'marbleA', 0, 0, 0, { seg: 9 }), this.scene, 0.35); this.flying = many(6, b => b.ball(0.07, 'marbleB', 0, 0, 0, { seg: 9 }), this.scene, 0.5); this.marbles.count = this.flying.count = 0;
@@ -109,7 +113,7 @@ export class RoomView {
   }
 
   /** `a` is how far between the last step of the rules and the next this frame falls. */
-  update(dt: number, a: number, aspect: number, sim: boolean): void {
+  update(dt: number, a: number, aspect: number, sim: boolean, wish: number | null = null): void {
     const r = this.room, m = r.me, t = this.t += dt, g = r.g; const speedK = sim ? 1 : 0;
     const x = mix(this.prev.x, m.x, a), z = mix(this.prev.z, m.z, a), yaw = lerpYaw(this.prev.yaw, m.yaw, a), sp = Math.hypot(m.vx, m.vz) * speedK;
     LIT.uMe.value.set(x, z, 1);
@@ -118,7 +122,7 @@ export class RoomView {
     const n = this.norman, creep = m.running ? 0 : 1, dash = m.running ? 1 : 0; this.crawlY = damp(this.crawlY, m.crawl ? -1.6 : 0, 9, dt);
     n.root.position.set(x, this.crawlY, z); this.pose = damp(this.pose, r.state === 'caught' ? 1 : 0, 7, dt); n.root.rotation.y = lerpYaw(yaw, 0, this.pose); /* caught: he turns for the photograph */ n.root.visible = !m.hidden && !m.basket;
     let look: { x: number; y: number; z: number } | null = null, nd = 4; r.guards.forEach(q => { const d = Math.hypot(q.x - x, q.z - z); if (d < nd) { nd = d; look = { x: q.x, y: 1.1, z: q.z }; } });
-    animate(n, dt, { speed: sp / SIZE, look, creep, dash });
+    animate(n, dt, { speed: sp / SIZE, look: wish === null ? look : null, lead: wish === null ? 0 : lerpYaw(yaw, wish, 1) - yaw, creep, dash });          // moving, he looks where he is about to go; still, at whoever is near
     n.root.rotation.x = m.dig ? 0.25 + Math.sin(t * 26) * 0.12 : damp(n.root.rotation.x, 0, 10, dt); if (r.state === 'caught') { n.arms.rotation.x = -0.5; n.head.rotation.y = Math.sin(t * 1.5) * 0.2; }
     if (m.safe > 0 && r.state === 'on') n.root.visible = n.root.visible && Math.sin(t * 30) > -0.55;
     this.basket.visible = m.basket && !m.hidden; this.basket.position.set(x, 0, z); this.basket.rotation.y = Math.sin(t * 2) * 0.04; this.basket.scale.setScalar(damp(this.basket.scale.x, m.basket ? 1 : 0.6, 14, dt));
@@ -141,9 +145,10 @@ export class RoomView {
     r.items.forEach((it, i) => {
       let s = 1, y = 0.42 + Math.sin(t * 2.6 + i * 0.8) * 0.05; const p = this.pop.get(it.id); if (p !== undefined) { const u = Math.min(1, p + dt * 3.6); this.pop.set(it.id, u); s = 1 - u * u; y += u * 1.3; }
       const px = p !== undefined ? mix(it.x, x, Math.min(1, p * 1.3)) : it.x, pz = p !== undefined ? mix(it.z, z, Math.min(1, p * 1.3)) : it.z, spin = t * 1.6 + i;
-      put(this.noodles, i, px, y, pz, it.kind === 'n' ? s : 0, Math.sin(spin) * 0.6, -0.35); put(this.gold, i, px, y + 0.05, pz, it.kind === 'N' ? s * 1.1 : 0, spin * 0.7, 0.12); put(this.bags, i, px, y - 0.05, pz, it.kind === 'm' ? s : 0, Math.sin(spin) * 0.4); if (it.kind === 'k') put(this.keys, 0, px, y + 0.15, pz, s * 1.15, spin);
+      const n = this.slot.get(it.id) ?? 0; if (it.kind === 'n') put(this.noodles, n, px, y, pz, s, Math.sin(spin) * 0.6, -0.35); else if (it.kind === 'N') put(this.gold, n, px, y + 0.05, pz, s * 1.1, spin * 0.7, 0.12); else if (it.kind === 'm') put(this.bags, n, px, y - 0.05, pz, s, Math.sin(spin) * 0.4); if (it.kind === 'k') put(this.keys, 0, px, y + 0.15, pz, s * 1.15, spin);
       put(this.glows as THREE.InstancedMesh, i, px, 0.03, pz, s * (it.kind === 'N' || it.kind === 'k' ? 2.1 : 1.05));
     });
+    for (const [q, kind] of [[this.noodles, 'n'], [this.gold, 'N'], [this.bags, 'm']] as const) if (!r.items.some(i => i.kind === kind)) put(q, 0, 0, -9, 0, 0);
     if (!r.items.some(i => i.kind === 'k')) put(this.keys, 0, 0, -9, 0, 0); for (const q of [this.noodles, this.gold, this.bags, this.keys, this.glows]) q.instanceMatrix.needsUpdate = true;
     this.key.visible = m.key && r.def.need === 'key' && !m.hidden && r.state === 'on'; this.key.position.set(x, 1.62 + Math.sin(t * 3) * 0.04, z); this.key.rotation.y = t * 2; this.key.scale.setScalar(0.8);
     let k = 0; for (const p of r.puddles) for (let i = 0; i < 9 && k < 90; i++) { const q = i * 2.4 + p.x * 3, d = p.r * Math.sqrt((i + 0.5) / 9); put(this.marbles, k++, p.x + Math.cos(q) * d, 0.06, p.z + Math.sin(q) * d, 1); } this.marbles.count = k; this.marbles.instanceMatrix.needsUpdate = true;

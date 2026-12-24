@@ -227,3 +227,7 @@ kbd { display: none; font: 600 10px/1 var(--mono); padding: 3px 4px; border: 1px
   .hub .go { min-height: 60px; } .hub .go b { font-size: 28px; } .hub .note { display: none; } .banner { top: 18%; }
 }
 @media (prefers-reduced-motion: reduce) { .title, .gate i { transition-duration: .01s; } .act, .card, .press, .banner.stamped b, .alarm.on, .flash.go, .eye.hot b { animation: none; } }
+/* development diagnostics (?perf): not part of the game's look */
+.perf { position: absolute; left: var(--pad-x); top: calc(var(--pad-t) + 92px); z-index: 5; pointer-events: none; max-width: calc(100% - 2 * var(--pad-x)); }
+.perf pre { margin: 0; padding: 6px 8px; background: rgba(10,12,12,.72); color: #d8f0d0; font: 400 10px/1.35 var(--mono); white-space: pre-wrap; }
+.perf button { pointer-events: auto; min-height: 44px; margin-top: 4px; padding: 0 12px; background: rgba(10,12,12,.72); color: #d8f0d0; border: 1px solid #d8f0d0; font: 400 11px var(--mono); }

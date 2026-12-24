@@ -123,3 +123,16 @@ describe('saves', () => {
   });
 });
 void VIEW;
+
+describe('how he walks (accepted on a phone: preserve it)', () => {
+  it('never moves off the way he faces, and turns right round quickly', () => {
+    const r = make(def(HALL)); r.me.x = 7.5; r.me.z = 3.5; run(r, 0.5, { x: 1 }); let worst = 0, back = -1;
+    for (let n = 0; n < 60; n++) { r.step({ ...still, x: -1 }); const m = r.me, v = Math.hypot(m.vx, m.vz); if (v > 0.1) worst = Math.max(worst, Math.acos(Math.min(1, (m.vx * Math.sin(m.yaw) + m.vz * Math.cos(m.yaw)) / v))); if (back < 0 && m.vx < -1.9) back = n / 60; }
+    expect(worst).toBeLessThan(0.02); expect(back).toBeGreaterThan(0); expect(back).toBeLessThan(0.45);
+  });
+  it('gets through a gap one square wide when he is a little off it, and is not pulled about when he is not heading for it', () => {
+    const GAP = ['#######X#######', '#.............#', '#######.#######', '#.............#', '#.............#', '#.............#', '#######S#######'];
+    for (const off of [-0.4, -0.25, 0.25, 0.4]) { const r = make(def(GAP)); r.me.x = 7.5 + off; r.me.z = 4.5; run(r, 1.8, { z: -1 }); expect(r.me.z, `off by ${off}`).toBeLessThan(2); }
+    const r = make(def(GAP)); r.me.x = 4.5; r.me.z = 3.5; run(r, 1, { z: -1 }); expect(r.me.x).toBeCloseTo(4.5, 3);
+  });
+});
