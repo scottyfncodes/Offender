@@ -5,18 +5,19 @@
 import * as THREE from 'three';
 import { Builder } from './handmade';
 import { mugInto } from './set';
-import { FEEL } from '../sim/move';
+
+const STROLL = 1.55;                     // the pace, in his own size, at which his walk is a full walk
 
 type V3 = [number, number, number];
 interface Slots { skin: string; nose?: string; hair: string; brow?: string; top: string; trim?: string; shirt?: string; buttons?: string; pants: string; shoes: string; cap?: string; }
-interface Spec { k: Slots; hair: 'part' | 'bald' | 'cap'; glasses?: boolean; belly?: number; pose: 'mug' | 'paper' | 'sit'; seed: number; }
+interface Spec { k: Slots; hair: 'part' | 'bald' | 'cap'; glasses?: boolean; belly?: number; tash?: boolean; pose: 'mug' | 'paper' | 'sit' | 'torch'; seed: number; }
 
 export type Gesture = 'water' | 'reach' | 'bend' | 'nod' | 'sip';
 const GESTURE_TIME: Record<Gesture, number> = { water: 1.7, reach: 0.8, bend: 1.3, nod: 0.8, sip: 2.6 };
 
 export interface Puppet {
   root: THREE.Group; body: THREE.Group; torso: THREE.Group; head: THREE.Group; arms: THREE.Group; eyes: THREE.Object3D;
-  legL: THREE.Group | null; legR: THREE.Group | null;
+  legL: THREE.Group | null; legR: THREE.Group | null; swing: THREE.Group | null; key: THREE.Object3D | null;
   spec: Spec;
   // how he is carrying himself right now
   phase: number; moving: number; lean: number; leanV: number; headYaw: number; headPitch: number; blink: number; nextBlink: number;
@@ -87,7 +88,7 @@ function make(spec: Spec): Puppet {
     hb.add(new THREE.SphereGeometry(0.198, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), k.hair, 0, HY, HZ - 0.02, { scale: [1.0, 1.0, 1.02], rot: [-0.95, 0, 0] });
     hb.cyl(0.19, 0.2, 0.1, k.cap!, 0, HY + 0.19, HZ, { seg: 20 });
     hb.cyl(0.13, 0.13, 0.02, k.cap!, 0, HY + 0.15, HZ + 0.17, { scale: [1.2, 1, 0.8], seg: 16 });
-    hb.box(0.1, 0.028, 0.03, k.hair, 0, HY - 0.052, HZ + 0.178, { r: 0.012 });
+    if (spec.tash !== false) hb.box(0.1, 0.028, 0.03, k.hair, 0, HY - 0.052, HZ + 0.178, { r: 0.012 });
   }
   if (spec.glasses) {
     for (const s of [-1, 1]) {
@@ -103,7 +104,16 @@ function make(spec: Spec): Puppet {
   // arms: two straight lumps each, and whatever they are holding
   const ab = B([0, SHOULDER, 0]);
   const arm = (s: number, e: V3, h: V3) => { ab.limb([s * 0.235, SHOULDER, 0], e, 0.062, k.top); ab.limb(e, h, 0.056, k.top); ab.ball(0.058, k.skin, h[0], h[1], h[2], { scale: [1, 1.1, 1], seg: 12 }); };
-  if (spec.pose === 'paper') {
+  let swing: THREE.Group | null = null, key: THREE.Object3D | null = null;
+  if (spec.pose === 'torch') {                                            // one arm holds the torch out, the other is free to swing
+    arm(1, [0.3, 0.9, 0.1], [0.2, 0.98, 0.34]);
+    ab.cyl(0.03, 0.026, 0.2, 'torch', 0.2, 0.99, 0.43, { rot: [Math.PI / 2, 0, 0], seg: 10 }); ab.cyl(0.05, 0.032, 0.06, 'torch', 0.2, 0.99, 0.55, { rot: [Math.PI / 2, 0, 0], seg: 12 });
+    swing = new THREE.Group(); swing.position.set(-0.235, SHOULDER - HIP - 0.06, 0); torso.add(swing);
+    const sb = B([-0.235, SHOULDER, 0]); sb.limb([-0.235, SHOULDER, 0], [-0.29, 0.92, 0.02], 0.062, k.top); sb.limb([-0.29, 0.92, 0.02], [-0.28, 0.74, 0.1], 0.056, k.top); sb.ball(0.058, k.skin, -0.28, 0.7, 0.12, { seg: 12 }); sb.build(swing);
+    const kg = new THREE.Group(); kg.position.set(0.16, 0.02, -0.2); body.add(kg); key = kg;                  // the key hangs where he cannot see it
+    const kb = new Builder([0, 0, 0], 0.002, 3); kb.add(new THREE.TorusGeometry(0.075, 0.016, 6, 16), 'keyGold', 0, 0, 0); kb.limb([0, -0.07, 0], [0, -0.24, 0], 0.018, 'keyGold'); kb.box(0.07, 0.03, 0.02, 'keyGold', 0.035, -0.2, 0, { r: 0.004 }); kb.box(0.055, 0.03, 0.02, 'keyGold', 0.03, -0.25, 0, { r: 0.004 });
+    for (const m of kb.build(kg).values()) m.material.glow.value = 0.9;
+  } else if (spec.pose === 'paper') {
     arm(-1, [-0.3, 0.92, 0.08], [-0.16, 1.0, 0.24]); arm(1, [0.3, 0.92, 0.08], [0.16, 1.0, 0.24]);
     ab.box(0.42, 0.28, 0.014, 'paper', 0, 1.08, 0.27, { r: 0.004, rot: [-0.4, 0, 0] });
     for (const y of [1.13, 1.08, 1.03]) ab.box(0.34, 0.012, 0.004, 'ink', 0, y, 0.279 - (y - 1.08) * 0.42, { r: 0, rot: [-0.4, 0, 0] });
@@ -116,7 +126,7 @@ function make(spec: Spec): Puppet {
   }
   ab.build(arms);
 
-  return { root, body, torso, head, arms, eyes, legL, legR, spec, phase: 0, moving: 0, lean: 0, leanV: 0, headYaw: 0, headPitch: 0,
+  return { root, body, torso, head, arms, eyes, legL, legR, swing, key, spec, phase: 0, moving: 0, lean: 0, leanV: 0, headYaw: 0, headPitch: 0,
     blink: 0, nextBlink: 1 + spec.seed % 3, gesture: null, gestureT: 0, nextSip: 9 + spec.seed, shift: 0, t: spec.seed * 1.7 };
 }
 
@@ -124,6 +134,11 @@ export const makeNorman = () => make({ pose: 'mug', hair: 'part', glasses: true,
   k: { skin: 'nSkin', nose: 'nNose', hair: 'nHair', top: 'cardigan', trim: 'cardiganTrim', shirt: 'uniform', buttons: 'woodDark', pants: 'uniform2', shoes: 'slipper' } });
 export const makeDoyle = () => make({ pose: 'paper', hair: 'cap', belly: 1.14, seed: 2,
   k: { skin: 'dSkin', hair: 'dHair', cap: 'guard', top: 'guard', shirt: 'guardShirt', pants: 'guard2', shoes: 'shoe' } });
+/** The night shift. They are all somebody. */
+const SHIFT: { skin: string; hair: string; belly: number; tash: boolean }[] = [
+  { skin: 'dSkin', hair: 'dHair', belly: 1.14, tash: true }, { skin: 'skin3', hair: 'hairB', belly: 0.96, tash: false }, { skin: 'wSkin', hair: 'hairG', belly: 1.24, tash: true }, { skin: 'skin4', hair: 'hairB', belly: 1.05, tash: true }, { skin: 'nSkin', hair: 'peg', belly: 0.9, tash: false },
+];
+export const makeGuard = (n: number) => { const w = SHIFT[n % SHIFT.length]; return make({ pose: 'torch', hair: 'cap', belly: w.belly, tash: w.tash, seed: 4 + n, k: { skin: w.skin, hair: w.hair, cap: 'guard', top: 'guard', shirt: 'guardShirt', pants: 'guard2', shoes: 'shoe' } }); };
 export const makeWalt = () => make({ pose: 'sit', hair: 'bald', seed: 3,
   k: { skin: 'wSkin', hair: 'wHair', brow: 'wHair', top: 'uniform', pants: 'uniform2', shoes: 'shoe' } });
 
@@ -137,37 +152,39 @@ export interface Drive {
   speed: number;                       // m/s over the ground
   look?: { x: number; y: number; z: number } | null;   // something in the world worth looking at
   still?: boolean;                     // in conversation or reading: no fidgets
+  creep?: number;                      // 0..1: bent at the knee, trying not to be there
+  dash?: number;                       // 0..1: running for it
 }
 
 /** Moves a puppet's joints for this frame. Returns true on the frames a foot lands. */
 export function animate(p: Puppet, dt: number, d: Drive): boolean {
   p.t += dt;
   const walking = p.legL !== null;
-  const target = Math.min(1, d.speed / FEEL.maxSpeed);
+  const target = Math.min(1, d.speed / STROLL);
   p.moving = damp(p.moving, target, 14, dt);
   let step = false;
 
   // feet: small, quick, slippered steps; the rate follows the ground speed so they never slide
   if (walking) {
     const before = p.phase;
-    p.phase += d.speed * dt * 6.6;
+    p.phase += d.speed * dt * 6.6 / (1 + 0.16 * d.speed);
     if (Math.floor(before / Math.PI) !== Math.floor(p.phase / Math.PI) && d.speed > 0.25) step = true;
-    const swing = Math.sin(p.phase) * 0.52 * p.moving;
+    const swing = Math.sin(p.phase) * (0.52 + 0.4 * (d.dash ?? 0)) * p.moving;
     p.legL!.rotation.x = swing; p.legR!.rotation.x = -swing;
     if (p.moving < 0.02) p.phase = damp(p.phase, Math.round(p.phase / Math.PI) * Math.PI, 10, dt);   // feet come together when he stops
   }
 
   // weight: a spring that leans into a start and rocks back on a stop
-  const wantLean = p.moving * 0.085;
+  const wantLean = p.moving * (0.085 + 0.14 * (d.creep ?? 0) + 0.24 * (d.dash ?? 0));
   for (let left = dt; left > 1e-6; left -= 1 / 90) {                 // small steps: a spring must never be asked to take a long one
     const h = Math.min(left, 1 / 90);
     p.leanV += ((wantLean - p.lean) * 90 - p.leanV * 11) * h; p.lean += p.leanV * h;
   }
-  p.lean = Math.max(-0.12, Math.min(0.2, p.lean));
-  const bob = walking ? Math.abs(Math.sin(p.phase)) * 0.018 * p.moving : 0;
+  p.lean = Math.max(-0.12, Math.min(0.42, p.lean));
+  const bob = walking ? Math.abs(Math.sin(p.phase)) * (0.018 + 0.06 * (d.dash ?? 0)) * p.moving : 0;
   const breath = Math.sin(p.t * 1.5) * 0.5 + 0.5;
   p.shift = damp(p.shift, d.still || p.moving > 0.1 ? 0 : Math.sin(p.t * 0.31) * 0.03, 2, dt);         // shifts from foot to foot when idle
-  p.body.position.y = HIP + bob - Math.abs(p.shift) * 0.1;
+  p.body.position.y = HIP + bob - Math.abs(p.shift) * 0.1 - 0.07 * (d.creep ?? 0) * p.moving;
   p.body.position.x = p.shift * 0.5;
   p.body.rotation.z = (walking ? Math.sin(p.phase) * 0.045 * p.moving : 0) + p.shift * 0.5;             // the waddle
   p.torso.rotation.x = p.lean;
@@ -191,6 +208,7 @@ export function animate(p: Puppet, dt: number, d: Drive): boolean {
   p.torso.rotation.x += torsoX;
   p.arms.rotation.x = armsX + (walking ? Math.sin(p.phase * 2) * 0.02 * p.moving : 0) - p.lean * 0.6;   // the mug stays level
   p.arms.position.z = armsY;
+  if (p.swing) p.swing.rotation.x = -Math.sin(p.phase) * (0.5 + 0.7 * (d.dash ?? 0)) * p.moving - (d.dash ?? 0) * 0.5;
 
   // head: looks at what is near; otherwise looks about, slowly
   let wy = 0, wp = p.spec.pose === 'paper' || p.spec.pose === 'sit' ? 0.3 : 0;

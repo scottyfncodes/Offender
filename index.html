@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>offender</title>
-<meta name="description" content="Wrong guy. Right attitude. A cozy game about getting out more.">
+<meta name="description" content="Wrong guy. Right attitude. A prison break in slippers: stay out of the torchlight, pinch the key, and be gone before anybody finishes the crossword.">
 <meta name="theme-color" content="#8ea68f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,13 +33,13 @@
       <p class="stamp">Wrong guy.<small>Right attitude.</small></p>
     </div>
     <div class="form">
-      <div class="meta"><span>Day <b id="t-day">1</b></span><span>Sentence <b>412 years</b></span><span>Mood <b>fine</b></span></div>
+      <div class="meta"><span>Night <b id="t-day">1</b></span><span>Sentence <b id="t-sentence">412 years</b></span><span>Escapes <b id="t-escapes">0</b></span></div>
       <nav aria-label="Main">
-        <button class="btn go" id="b-resume" type="button" hidden><b>Resume sentence</b><span id="t-resume">Continue</span></button>
-        <button class="btn" id="b-begin" type="button"><b>Begin sentence</b><span id="t-begin">New game</span></button>
+        <button class="btn go" id="b-resume" type="button" hidden><b>Back to cell 14</b><span id="t-resume">Continue</span></button>
+        <button class="btn" id="b-begin" type="button"><b>Break out</b><span id="t-begin">New game</span></button>
         <button class="btn wide" id="b-sound" type="button" aria-pressed="true"><b>Sound</b><span id="t-sound">On</span></button>
       </nav>
-      <p class="foot"><span>A cozy game about getting out more.</span><span>by <a href="https://haveanapp.com" data-haveanapp rel="noopener">HaveAnApp</a></span></p>
+      <p class="foot"><span>A prison break, in slippers.</span><span>by <a href="https://haveanapp.com" data-haveanapp rel="noopener">HaveAnApp</a></span></p>
     </div>
     <div class="flash" id="flash" aria-hidden="true"></div>
   </section>
@@ -47,36 +47,28 @@
   <section id="game" class="game" aria-label="Game" hidden>
     <canvas id="view"></canvas>
     <div class="lens" aria-hidden="true"></div>
+    <div class="alarm" id="alarm" aria-hidden="true"></div>
     <div id="touch" class="touch"></div>
-    <div class="hud" id="hud">
+    <div id="marks" class="marks" aria-hidden="true"></div>
+    <div class="hud" id="hud" hidden>
       <div class="chips">
-        <span class="chip" id="h-time">Morning · Day 1</span>
+        <span class="chip" id="h-noodles"><i data-icon="noodle"></i><b>0</b></span>
+        <span class="chip" id="h-excuses" aria-label="Excuses left"></span>
+        <span class="chip" id="h-place"></span>
         <button class="chip tap" id="h-menu" type="button" aria-label="Pause">II</button>
       </div>
+      <p class="goal" id="h-goal"></p>
       <div class="stick" id="h-stick" aria-hidden="true"><i></i></div>
-      <p class="hint" id="h-hint"></p>
+      <p class="hint" id="h-hint" aria-live="polite"></p>
       <button class="act" id="h-act" type="button" hidden><b></b><kbd>E</kbd></button>
-      <button class="caption" id="h-caption" type="button" hidden></button>
+      <button class="pad toss" id="h-toss" type="button" aria-label="Throw marbles"><i data-icon="marbles"></i><b>0</b><kbd>Space</kbd></button>
+      <button class="pad run" id="h-run" type="button" aria-label="Hold to run"><i class="wind"></i><b>Run</b><kbd>Shift</kbd></button>
     </div>
-    <div class="talk" id="talk" role="dialog" aria-live="polite" hidden>
-      <div class="who" id="talk-who"></div>
-      <p class="line" id="talk-line"></p>
-      <div class="replies" id="talk-replies"></div>
-    </div>
-    <div class="doc" id="doc" role="dialog" aria-modal="true" hidden>
-      <div class="doc-scroll" id="doc-body"></div>
-      <button class="doc-close" id="doc-close" type="button">Put it down</button>
-    </div>
-    <div class="menu" id="menu" role="dialog" aria-modal="true" hidden>
-      <div class="sheet">
-        <div class="who">Form 4 · Pause</div>
-        <button class="btn go" id="m-resume" type="button"><b>Carry on</b><span>Back to cell 14</span></button>
-        <button class="btn" id="m-sound" type="button"><b>Sound</b><span id="m-sound-t">On</span></button>
-        <button class="btn" id="m-title" type="button"><b>Back to the title</b><span>Everything is kept</span></button>
-        <p class="foot"><span>Kept on this device.</span><span>by <a href="https://haveanapp.com" data-haveanapp rel="noopener">HaveAnApp</a></span></p>
-      </div>
-    </div>
-    <div class="fade" id="fade"><div class="card" id="fade-card"><b></b><span></span></div></div>
+    <div class="banner" id="banner" aria-live="polite"><b></b><span></span></div>
+    <button class="line-out" id="line" type="button" hidden></button>
+    <div class="over" id="over" role="dialog" aria-modal="true" hidden></div>
+    <div class="gate" id="gate" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="flash" id="flash2" aria-hidden="true"></div>
   </section>
 
   <noscript><p style="padding:24px;font-family:monospace">offender needs JavaScript to run.</p></noscript>

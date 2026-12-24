@@ -1,7 +1,7 @@
 // Painted flats: the sky and the town beyond the window, as a set painter would do them.
 // Lower Mossgate, with its roofs, its spire, and the big wheel he can see from cell 14.
 import * as THREE from 'three';
-import type { TimeOfDay } from '../core/state';
+export type TimeOfDay = 'morning' | 'evening' | 'night';
 
 const rnd = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -48,7 +48,4 @@ function paint(kind: TimeOfDay): HTMLCanvasElement {
   return cv;
 }
 
-export function makeSkies(): Record<TimeOfDay, THREE.CanvasTexture> {
-  const one = (t: TimeOfDay) => { const x = new THREE.CanvasTexture(paint(t)); x.colorSpace = THREE.SRGBColorSpace; return x; };
-  return { morning: one('morning'), evening: one('evening'), night: one('night') };
-}
+export function sky(t: TimeOfDay): THREE.CanvasTexture { const x = new THREE.CanvasTexture(paint(t)); x.colorSpace = THREE.SRGBColorSpace; return x; }

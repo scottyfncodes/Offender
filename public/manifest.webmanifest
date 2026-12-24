@@ -1,7 +1,7 @@
 {
   "name": "offender",
   "short_name": "offender",
-  "description": "Wrong guy. Right attitude. A cozy game about getting out more.",
+  "description": "Wrong guy. Right attitude. A prison break, in slippers.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
